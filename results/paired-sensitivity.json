@@ -1,0 +1,67 @@
+{
+  "pins": {
+    "masked": "1f28500b2e4b3a7ad9d6f31bc3ec89799de0b8ef8feab9086b4f28caddb06f29",
+    "scratch": "ff3bfd3ecad746c40a834456ce579f62f4d9a34b5b0ce43247c0d63d24307a4c",
+    "single": "7eceff2f20d59c26ac012c7acbcc2f60dc0972c13b2f38eb105acd85698cdaa0",
+    "double": "442229dfde14ca429d774ef44a07e583b372a07e48c4c6c0f3b95999f2dce2c2",
+    "regenerated_double": "93bd58d265e368542fc87480b7cfc7189718212dfe719cc38335546540c925f4"
+  },
+  "seed": 20261215,
+  "replicates": 50000,
+  "numpy": "2.2.6",
+  "unit": "English MLDR DEV query",
+  "scope": "post hoc, fixed selected checkpoints and corpus, common draws, no reselection",
+  "results": [
+    {
+      "first": "masked",
+      "second": "scratch",
+      "queries": 200,
+      "mean": -0.045418459992306245,
+      "higher": 26,
+      "lower": 41,
+      "ties": 133,
+      "percentile95": [
+        -0.0844494767552571,
+        -0.006986870245042007
+      ],
+      "delete_one_range": [
+        -0.05067181908774497,
+        -0.04062156783146357
+      ]
+    },
+    {
+      "first": "double",
+      "second": "single",
+      "queries": 200,
+      "mean": 0.013750769658142132,
+      "higher": 24,
+      "lower": 16,
+      "ties": 160,
+      "percentile95": [
+        -0.0030627965447289555,
+        0.03122983783586726
+      ],
+      "delete_one_range": [
+        0.010649367728929493,
+        0.015763852959110394
+      ]
+    },
+    {
+      "first": "regenerated_double",
+      "second": "single",
+      "queries": 200,
+      "mean": 0.015196093789731573,
+      "higher": 24,
+      "lower": 16,
+      "ties": 160,
+      "percentile95": [
+        -0.0012950416900509795,
+        0.03242485766046283
+      ],
+      "delete_one_range": [
+        0.012101954795853551,
+        0.017216440026034452
+      ]
+    }
+  ]
+}

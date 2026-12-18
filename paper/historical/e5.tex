@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Encoder regime & Selected step & nDCG@10 & RR@100 & R@1k \\
+\midrule
+Released, weighted pooling, no heads & --- & 0.567228 & 0.533095 & 0.910000 \\
+Frozen & 1000 & 0.565988 & 0.533399 & 0.895000 \\
+Last layer adapted & 1000 & 0.562174 & 0.527531 & 0.910000 \\
+Full encoder, weighted pooling & 800 & 0.538761 & 0.508045 & 0.910000 \\
+Full encoder, flat Transformer & 1000 & 0.546987 & 0.523213 & 0.900000 \\
+\bottomrule
+\end{tabular}

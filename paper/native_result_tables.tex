@@ -1,0 +1,107 @@
+\onecolumn
+\section{Detailed retrieval rows}
+\subsection{Where the reranked difference comes from}
+\begin{table}[!htbp]
+\centering
+\caption{Rank of the single judged document before reranking. Rows are fresh END ranks; columns are masked-transfer ranks. The last band means absent from the saved list. All 200 queries are included.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Fresh / masked & 1--10 & 11--100 & 101--1,000 & Absent \\
+\midrule
+1--10 & 64 & 18 & 1 & 0 \\
+11--100 & 11 & 11 & 10 & 0 \\
+101--1,000 & 2 & 7 & 29 & 5 \\
+Absent & 0 & 0 & 10 & 32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two sets of 200,000 shortlist slots share 105,416 query--document pairs. We score each of the 294,584 distinct pairs with the fixed step-1 K1 projection and FP32 document states, breaking ties by descending document ID. Against the 200,000 saved K1 reference scores the maximum absolute difference is below \(3\times10^{-7}\). Reference-only rows never enter either shortlist. The paired query bootstrap uses 50,000 draws (PCG64 seed 20261215) at the selected endpoints; the intervals are pointwise.
+
+On the 153 shared hits, reranked nDCG@10 is 0.685298 for masked versus 0.680918 for fresh. This stratum contributes \(+0.003351\) to the all-query gap. Masked-only hits contribute \(+0.005535\); the five fresh-only positives all miss the reranked top ten. No query without a retrieved positive can contribute. A difference on shared hits is possible because candidates that outrank a positive need not appear in both lists.
+
+\subsection{Alignment inputs and numerical checks}
+Of 40,706 TRAIN rows, 2,673 were ineligible under the strict family screen and also overlapped the candidate set by document ID or exact-text family. The remaining 5,465 FiQA, 7,264 English MLDR and 25,304 NarrativeQA queries link to 22,085 distinct positive documents. The global PCG64 permutation (seed 20261215) leaves one pairing fixed and 29 rows with at least one shared positive. This control also breaks source matching. It is not a within-source null distribution.
+
+We solve each 768-dimensional problem in FP64, verify orthogonality and agreement with the sum of singular values, then score in FP32. We check the implementation against a known rotation and reflection and unequal positive counts. Some cross-moment matrices are numerically rank deficient; the returned orthogonal completion need not be unique. For all six identity exports the five macro metrics and every top-ten order match the archive. Across the six top-1,000 arrays, 579 of 1,200,000 rank positions differ. These checks do not establish bitwise equality of the deeper rankings.
+\subsection{Access to a frozen document representation}
+\begin{table}[!htbp]
+\centering
+\caption{All seven one-sided probes, English MLDR DEV, seed 17. Q trains a query adapter and D trains a document adapter. The representation preceding the adapter stays fixed. Scores are nDCG@10 over 200 queries and 200,000 documents.}
+\label{tab:adapters}
+\input{historical/adapters}
+\end{table}
+
+The last row was added after the original six probes. It matches their recorded presentation order and work fields. Its initial adapter tensors match the tree document adapter exactly. The archived producers recorded frozen states and gradients; the revision checks all seven selection histories, not those underlying tensors again. The 51 eligible checks per run share a single development set. The raw tree export and its supervised reader are not competing zero-shot systems.
+
+\subsection{Frozen-feature capacity and training dose}
+Read each row against its own initial score. Both the selected and final checkpoints lose ground on nDCG@10 in all eight rows, including pooling. The checks are 1,000 updates apart; they cannot rule out a better model between checks.
+\begin{table}[!htbp]
+\centering
+\input{historical/capacity}
+\caption{All eight completed conditions on English MLDR DEV, seed 17 (200 queries, 200,000 candidates). Init, sel and end denote update zero, the best eligible positive-step checkpoint and the 50,000-update endpoint. Each row keeps its own initialization. R@1k is Recall@1,000. These are point estimates.}
+\end{table}
+
+\subsection{Masked transfer and future-root diagnostics}
+Table~\ref{tab:schedule} aligns the two runs by retrieval update. The pretrained arm also paid for a separate masked-prediction run. The schedule does not include that work.
+\begin{table}[!htbp]
+\caption{All common retrieval checks on English MLDR DEV. Bold marks each selected nDCG@10. The difference is masked minus fresh, computed before rounding. Step 1 is not initialization.}
+\label{tab:schedule}
+\centering
+\input{historical/schedule}
+\end{table}
+
+The final gap in Table~\ref{tab:schedule} is larger than the gap between the two best eligible checkpoints. We report both comparisons because the arms peak at different updates. Neither removes the effect of using DEV for selection.
+
+\begin{table}[!htbp]
+\centering
+\input{historical/clock}
+\caption{Selected native English MLDR DEV masked-transfer comparison (200 queries, 200,000 candidates, seed 17). Both arms perform 10,000 retrieval updates. External seconds are the whole process boundaries, excluding shared feature creation; the pretrained arm has separate pretraining and transfer clocks. They are not a total-compute match.}
+\end{table}
+Final TRAIN distance is 0.133067 for END/root and 0.162714 for a separately trained decoder that reads the last visible leaf. The pretrained arm uses 2436.59 external seconds before transfer and 4710.06 for transfer. These are whole-process clocks, not observer time or isolated GPU throughput.
+
+\subsection{Future prediction with fixed queries}
+The two exports use the same trained composer within each model. The first scores its root directly; the second scores the output of the head trained to predict future chunks. Neither chooses a checkpoint by native DEV ranking.
+
+\begin{table}[!htbp]
+\centering
+\input{historical/future}
+\caption{Future-prediction exports from the fixed 10,000-update endpoints, evaluated with unchanged native frozen queries on English MLDR DEV (200 queries, 200,000 candidates). Root and prediction-head outputs are different representations. These diagnostic exports do not test masked-pretraining transfer or a trained relevance-alignment map.}
+\end{table}
+
+\subsection{Released, frozen and adapted E5-large}
+All five rows use the same evaluation population. The point estimates favor the released encoder on nDCG@10, but all four paired intervals include zero. The change in ordering between nDCG@10 and recall illustrates why the choice of metric matters.
+\begin{table}[!htbp]
+\centering
+\input{historical/e5}
+\caption{E5-large-v2 native English MLDR DEV, 200 queries and 200,000 candidates. All trained conditions use fitted retrieval heads. Full-encoder endpoints are separately selected on a smaller diagnostic, not native scores.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\input{historical/e5-gaps}
+\caption{Exploratory English MLDR DEV sensitivity: 50,000 draws over 200 singleton overlap groups. Last minus frozen and full flat minus weighted use pointwise 95\% intervals; the released-reference family uses 97.5\% Bonferroni intervals. All cross zero. The analysis fixes endpoints and corpus; it does not cover selection, seed or latent group uncertainty or test equivalence.}
+\end{table}
+
+\subsection{Legal-domain pooled retrieval}
+\begin{table}[!htbp]
+\centering
+\input{historical/legal-seeds}
+\caption{ECtHR-PCR reserved development selection: 1,960 queries on 15,729 candidate decisions, with query-specific chronology and other eligibility rules. Each seed has 51 positive-step selection opportunities. The spread across seeds is not a confidence interval over new queries. The architecture-informed seed is not an independent confirmation.}
+\end{table}
+Across seeds, the selected mean is 0.241672 (sample SD 0.001641). The endpoint mean is 0.230000 (SD 0.001651). BM25 scores 0.207219 on the same reserved DEV axis. This comparison does not match supervision or search cost, or describe the full official legal interface.
+
+\subsection{Native state and lexical references}
+\begin{table}[!htbp]
+\centering
+\input{historical/state}
+\caption{English MLDR DEV (200 queries, 200,000 candidates). State counts are caps. BM25 bytes exclude reusable tokenization checkpoints. Storage does not measure rank parity, evidence location or latency.}
+\end{table}
+
+\paragraph{Pooling and length.} Fresh pooling and residual arms select step 1 on matched streams. Pooling leads by 0.016824 nDCG@10. For these fixed DEV endpoints, the post-hoc 95\% interval runs from \(-0.001625\) to \(+0.035556\). This is not a compute match or a superiority result. A control without fitted heads reproduces \(+0.013751\) nDCG@10 for K2 FP16 minus K1 FP32. Its saved metrics agree with the corresponding fitted-head cells, but deeper ranks differ. All 200 queries have a judged positive with at least nine natural leaves; the shorter bands provide no such query support. Leaf count does not locate the relevant passage.
+
+\paragraph{Rank fusion.} The fusion rule scores 0.651796 nDCG@10. BM25 scores 0.652015. Recall@1,000 rises from 0.960 to 0.975. Fusion uses two saved rank lists, not one-vector retrieval or a matched search-cost or held-out test.
+
+\paragraph{Dense exact search, original series.} Three completed CPU processes per profile each time 190 queries after ten warm-ups. The ranges across processes are 168--179 ms (p50) and 170--213 ms (p95) for K1 FP32, versus 719--730 ms and 738--779 ms for K2 FP16. One interrupted K2 repeat is excluded and was rerun separately; the five completed processes were not repeated within this series. The main paper summarizes the second series, detailed here in Table~\ref{tab:timings}. The timing excludes upstream query encoding and index authentication; it is not end-to-end service latency.
+
+\paragraph{Live BM25 search stage.} On the already built index, ordered partial selection matches all 200 archived DEV rows over 200,000 candidates. On 40 timed queries in eight groups, stock full sorting takes 34.504 ms per query and ordered partial selection takes 3.135 ms, as medians over group means. The stage includes tokenization, lexical scoring, eligibility and selection, but not index build or dense search. The unordered variant takes 3.043 ms and satisfies 600 parity checks against archived dense profiles; it does not produce lexical ranks. No live hybrid latency was measured.

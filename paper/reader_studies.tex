@@ -1,0 +1,251 @@
+\section{Prediction on the documents used to evaluate retrieval}
+The original intervention tests the trained decoder, not a new decoder fitted to each substitute. The five cells in Table~\ref{tab:train-use} are TRAIN strata, not independent samples of a population. We therefore also apply the two trained predictors to documents outside the screened fitting set. We use English MLDR DEV, not a new test partition. We designed these analyses after seeing the original ranking results. We did not change the selected checkpoints.
+
+\begin{table}[!htbp]
+\caption{Original TRAIN intervention. Each row gives the mean cosine distance for one set of anchors. The positions and the trained END decoder stay fixed as the supplied root changes. Lower is better.}
+\label{tab:train-use}
+\centering\input{historical/train}
+\end{table}
+
+\paragraph{Sampling.} Start from the one labeled positive per query. None matched the 49,147 admitted documents by ID, operational family or text hash. This screen does not detect paraphrases or exposure during encoder training. In document-ID order, take eight draws of a contiguous window of \(w=\min(16,L)\) leaves from each document of length \(L\), uniformly over valid starts. Draw a start position uniformly, mask it and its successor where available, skipping previously masked positions and stopping at exactly \(\lceil0.3w\rceil\) distinct targets. Repeat until the count is met. Retain original token counts. For 126 documents the window always spans the full document because \(L<16\); the masks may still differ. The other 74 comprise the long stratum.
+
+\paragraph{Controls.} Predict each hidden unit vector with the trained END decoder, then with the same decoder and a zero root, keeping the positions fixed. The trained last-visible model has its own decoder and the same fitting exposure. The remaining controls use the count-weighted mean direction, the final visible leaf, or the nearest visible leaf to each target (earlier on ties). The last control can give different answers at different target positions without compressing the document. Replacing the masked input values while keeping the mask fixed tests for leakage through the prediction path.
+
+\begin{table}[!htbp]
+\caption{DEV prediction by document length. Loss averages cosine distance over targets within window, windows within document, then documents. Gain is control loss minus END loss. Counts are documents with positive, negative and zero gain, respectively. The cut at 16 is the window cap, not a fitted breakpoint.}
+\label{tab:prediction-length}
+\centering\small\setlength{\tabcolsep}{4pt}\input{reader/length}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Do the same documents benefit? Rows compare END loss with the trained last-visible model. Columns compare the corresponding query's selected masked-transfer nDCG@10 with fresh END. Ties include queries with neither positive in the top ten. The controls differ between tasks; these counts do not estimate a causal effect.}
+\label{tab:prediction-link}
+\centering\input{reader/link}
+\end{table}
+
+\clearpage
+\section{Frozen readers before retrieval fitting}
+We reconstruct the two seed-17 END composers at entry to retrieval training, before fitting either relevance head. We compare these roots with the weighted mean and two future-prediction roots. We never apply a prediction head in this comparison. All five exports use the same fixed query vectors. For the fitted maps, we use 5,465 FiQA, 7,264 English MLDR and 25,304 NarrativeQA queries, including all 46,539 positive links to 22,085 distinct TRAIN documents. The no-MLDR maps use the remaining 30,769 queries. That exclusion concerns map fitting only, not pretraining.
+
+\begin{table}[!htbp]
+\caption{All 35 root--reader combinations. English MLDR DEV nDCG@10, 200 queries, 200,000 documents. Direct uses no map. Paired uses true links. Without MLDR omits that source when fitting the map. Shuffled permutes queries within each source, unlike the earlier six-export control. Orth. allows rotations and reflections.}
+\label{tab:all-readers}
+\centering\small\input{reader/readers}
+\end{table}
+
+With unit row vectors, let \(A_i\) be the positive documents for training query \(q_i\) and \(n\) the number of training queries. Both fits minimize
+\[
+ \frac{1}{n}\sum_{i=1}^{n}\frac{1}{|A_i|}\sum_{d\in A_i}\lVert dR-q_i\rVert_2^2
+   +\frac{\lVert R\rVert_F^2}{768} .
+\]
+For \(R^\top R=I\), the penalty is constant. Without that constraint this is ridge regression; \(1/768\) is the mean per-coordinate energy of a unit vector. We did not search penalty values. We form the Gram matrix from individual positive documents, not their means. We solve in FP64, apply the map in FP32, normalize the mapped documents and rank by cosine. The loss before normalization is not a ranking loss. In the shuffled control a random cycle in each source moves every query while leaving the positive sets intact. Different queries can share positives.
+
+\begin{table}[!htbp]
+\caption{Paired differences in nDCG@10 and Recall@1,000. First seven rows: masked minus fresh before retrieval training under the indicated map. Last five: paired ridge minus paired orthogonal within one export. Counts are higher, lower and equal nDCG@10. All 36 paired comparisons, including those against weighted pooling and the direct reader, are available as rank counts.}
+\label{tab:all-reader-gaps}
+\centering\small\setlength{\tabcolsep}{4pt}\input{reader/reader-gaps}
+\end{table}
+
+\paragraph{Uncertainty in this series.} For the 200 judged documents, the three-source maps and the shortlist analyses we use 50,000 draws with PCG64 seed 20261216. We resample documents after averaging their eight windows, or queries using multinomial counts over identical rank pairs or paths in lexicographic order. Apart from the map and shortlist simultaneous bands, endpoints are linearly interpolated 2.5th and 97.5th percentiles. Neither the earlier seed-20261215 intervals nor the later catalog and five-source comparisons belong to this series. These conditional intervals do not account for training or model selection variability.
+
+\clearpage
+\section{Sensitivity to the choice of linear map}
+This check followed the 35-cell analysis. In particular we already knew that the masked--fresh comparison changed sign between the uncentered orthogonal and ridge readers. We use the same positive pairs, document vectors and queries, not new data. No result here replaces an earlier estimate.
+
+\paragraph{Weak directions.} Form the cross-moment as a weighted mean of document--query outer products, using the same weights as in the fitted loss. Write its singular values in decreasing order as \(s_1,\ldots,s_{768}\). We count those greater than \(768\,\epsilon_{64}\,s_1\) for the numerical rank. A small final value leaves one direction weakly determined. Replacing the last \(+1\) in the polar solution with \(-1\), i.e., using \(U\,\mathrm{diag}(1,\ldots,1,-1)V^\top\), increases the fitting objective by \(4s_{768}\). It is another exact optimum only when that value is zero. This check is not a bound for an arbitrary unstable subspace.
+
+\begin{table}[!htbp]
+\caption{TRAIN geometry of the paired fits. Mean denotes the weighted pooling export. Norms refer to the uncentered mean directions before subtraction, with equal query mass. The singular values and rank refer to the cross-moment under the indicated convention.}
+\label{tab:geometry}
+\centering\small\input{reader/geometry}
+\end{table}
+
+\paragraph{Origins and penalties.} Centered fits subtract the TRAIN mean on each side before fitting. At scoring we subtract those same means, map document deviations and take cosine with query deviations. We do not restore the mean. This changes the origin of cosine similarity, not just the orientation of the original vectors. Each ridge label gives the multiplier of \(1/768\). We vary that multiplier by one order of magnitude in either direction without choosing a winner.
+
+\begin{table}[!htbp]
+\caption{All 30 sensitivity cells on English MLDR DEV. The three scores are nDCG@10. Gap is masked minus fresh. Change is the ridge gap minus the polar gap at the same origin. The intervals are pointwise, based on the same resampled queries for all cells.}
+\label{tab:stability}
+\centering\small\setlength{\tabcolsep}{2.8pt}\input{reader/stability}
+\end{table}
+
+For each of 50,000 draws we jointly resample the complete paths of all 30 systems. The 95th percentile of the maximum absolute centered deviation over ten gaps and six changes gives a common half-width of 0.094181. All six changes remain positive under this check, ranging from \(+0.219047\) to \(+0.617380\). Only the original penalty yields a positive masked-minus-fresh gap that clears this band at either origin. The comparison is conditional on the specified readers and does not undo the decision to investigate them after the first experiment.
+
+\paragraph{Numerical checks.} The six fits shared with the preceding analysis matched its map bytes and all positive ranks. We checked 12 full sorts per cell against rank counts (360 sorts). On strided score samples the largest absolute difference from FP64 cosine scoring was \(9.33\times10^{-7}\) or less. This is not a bound for unexamined positions. A second calculation using the frequencies of complete query paths reproduced all 16 contrasts, both percentile endpoints and the common half-width within \(10^{-12}\).
+
+\clearpage
+\section{Reranking under changes of reader, depth and checkpoint}
+We use only archived lists: the four common saved improvement steps, then the original selections (masked 9,000; fresh 10,000). The selected masked list also appears in the 9,000 pair. These nine lists do not constitute a random sample of checkpoints. We do not infer missing ranks from the trajectory of mean scores. At each depth, score all documents in the native prefix with each fixed reader. Do not intersect with a reranker's own top 1,000. Equal scores use descending document ID. A reader uses the same score for a query--document pair wherever it occurs.
+
+\begin{table}[!htbp]
+\caption{Selected lists at depth 1,000, English MLDR DEV. Gap is masked minus fresh nDCG@10. Change subtracts the native gap from the reranked gap within each paired draw. Counts are queries with a higher, lower or equal score. Intervals are pointwise.}
+\label{tab:reader-change}
+\centering\small\setlength{\tabcolsep}{3.2pt}\input{reader/lists}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Masked minus fresh nDCG@10 across all retained pairs and depths. Native nDCG@10 is unchanged once depth reaches ten. It is repeated for comparison with each reranker. The selected pair uses different update numbers.}
+\label{tab:reader-paths}
+\centering\small\setlength{\tabcolsep}{4pt}\input{reader/paths}
+\end{table}
+
+\paragraph{Simultaneous sensitivity.} Each bootstrap draw uses the same query multiplicities across five checkpoint pairs, two rerankers and seven depths. We take the largest absolute departure from the observed difference over those 70 cells, then use its 95th percentile as the common half-width. This band does not cover the native results, the changes relative to native, or the decision to study these lists.
+
+\begin{table}[!htbp]
+\caption{Expanding the selected lists from 10 to 1,000. Entered counts additional positives, Better counts those that reach the reranked top ten, and Worse counts previously covered positives that lose discounted gain. Entry and displacement are contributions to mean nDCG@10 over all 200 queries. They sum to Net before rounding.}
+\label{tab:reader-entry}
+\centering\small\input{reader/expansion}
+\end{table}
+
+The full change equals the sum over adjacent depths. As a list grows, additional competitors cannot improve the rank of an existing document under a fixed total order. Only a new positive can add gain; a previously included positive can lose it. This identity concerns the supplied singleton judgment, not every relevant document.
+
+\clearpage
+\section{What would different judgments change?}
+For each MLDR query, take the union of the two top tens and remove all supplied positives and explicit negatives. Treat the one supplied conflict as positive. Adding a label to a shared document changes both lists. An item outside both top tens cannot raise either numerator. We consider only additions in the union, not deletions or changes in relevance grade.
+
+For exactly \(j\) additions to one query, the ideal denominator is the sum of the first \(\min(10,1+j)\) discounts. Sort eligible documents by the difference in their discounts, counting an absent document as zero. The first and last \(j\) documents give the two extrema at that cost. A dynamic program distributes a budget of at most 20 labels across the queries, taking a minimum or maximum over all legal splits. We also cap the cost per query at one in a separate calculation. Neither calculation assigns probabilities to the hypothesized judgments.
+
+\begin{table}[!htbp]
+\caption{Changes to MLDR nDCG@10 differences under additional binary judgments. First three rows: masked minus fresh at selection, using the native or reranked top 1,000. Last two: K2 FP16 minus K1 FP32. Omit conflict drops the one affected query. Pairs and Distinct are the minimum additions needed to erase the original lead, unrestricted or with at most one per query. The last columns give unrestricted extrema, not confidence intervals.}
+\label{tab:label-budget}
+\centering\small\setlength{\tabcolsep}{4pt}\input{reader/labels}
+\end{table}
+
+\section{Transfer of the selected END systems to legal retrieval}
+We use the same 1,960 ECtHR-PCR development queries as the index experiment, not the full official split. Keep the English MLDR choices and both heads fixed. Exclude non-earlier decisions, self, source and explicit exclusions before truncating to 1,000 results. The 15,729 decisions yield 22,191,359 eligible pairs and 27,050 positive citations. No case is used to fit a new reader. K1 alone searches the eligible catalog; the two reranked versions see only the indicated list. Reordering cannot alter Recall@1,000.
+
+\begin{table}[!htbp]
+\caption{Citation retrieval on the exposed ECtHR-PCR development subset. Metrics give each query equal weight. The relevance labels represent citations, not exhaustive legal relevance.}
+\label{tab:law-end}
+\centering\input{reader/legal}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Masked minus fresh nDCG@10 on ECtHR-PCR. Shared, M only and F only split the difference by the presence of each positive in both shortlists, only masked or only fresh. Counts compare whole queries. Omit one gives the range after deleting each family once.}
+\label{tab:law-paired}
+\centering\small\setlength{\tabcolsep}{3pt}\input{reader/legal-pair}
+\end{table}
+
+Each citation contributes its discounted gain divided by the query's full ideal DCG, even if it is missing from one list. The uncertainty calculation samples 1,865 families with replacement, uses the same multiplicities for all systems and divides by the sampled query count. Shared precedents may still couple distinct families. No domain comparison here pools queries across datasets.
+
+\paragraph{Numerical checks.} A first replay stopped at an exact-score check. With two OpenBLAS threads, one of K1's 1,960,000 retained FP32 scores differed by \(5.96\times10^{-8}\), with no change in order. With the original single BLAS thread, all scores and positions matched exactly. We used that setting for all five systems and checked all 9,800,000 retained positions by a separate stable sort. Of 49,000 comparisons to the external evaluator, one reciprocal rank differed under an exact tie. The evaluator's opposite document-ID order reproduced it. We report descending ID throughout. All nDCG and recall values agreed, and a second calculation using family multiplicities reproduced the intervals within \(10^{-12}\).
+
+\subsection{Can one widely cited decision explain the gap?}
+\label{sec:precedents}
+Changing the reader narrows the masked model's deficit. For each query, subtract the native masked-minus-fresh difference from the difference after K1 reranking. The mean change is \(+0.007884\), but both differences are negative. We resample the paired change directly rather than subtracting interval endpoints.
+
+Of 1,960 queries, 1,958 cite a decision also cited by another family. Draw a link between any two families that cite the same decision. One connected component contains 1,952 queries. Shared targets need not imply correlated errors, but treating families as independent may understate uncertainty. Resampling connected components would leave almost the entire sample in one unit.
+
+\begin{table}[!htbp]
+\caption{ECtHR-PCR nDCG@10. Full gives the query mean. Family intervals use 50,000 paired draws (95\%, pointwise). The last row compares the two index profiles directly; its original interval appears in the main paper. Omit citing families gives the range over 5,087 decisions. Erased counts ties or sign changes. Min.\ families permits arbitrary, outcome-chosen omissions instead.}
+\label{tab:precedents}
+\centering\small\setlength{\tabcolsep}{3.5pt}\input{precedents/precedents}
+\end{table}
+
+\paragraph{Omit the citing families, not the precedent.}
+For each cited decision, set aside every query in every family that cites it, including family members that do not cite it themselves. Average the fixed per-query differences over the remaining queries. The largest omission removes 225 queries. None of the \(5{,}087\times4\) omissions erases a sign (Table~\ref{tab:precedents}). These overlapping omissions are not independent trials or a correction for dependence.
+
+\paragraph{Allow an adverse choice.}
+Sum each contrast within family. To erase a positive mean with the fewest omissions, remove the largest totals first; for a negative mean, remove the smallest. For any fixed number removed this discards the most evidence for the original sign, and the remaining denominator stays positive. Just 21 of 1,865 deliberately chosen families can erase the improvement from reranking. The single-precedent check therefore gives no guarantee for a broader shift in case mix.
+
+\paragraph{Check from stored vectors.}
+Two calculations agreed on the omissions using the archived K2 order. We then scored K2 directly from 31,420 stored FP16 states using the K1 queries and FP32 cosine. Across all six systems, all 11,760,000 retained positions matched. The 3,920,000 retained K1 and K2 scores matched bit for bit with one BLAS thread. This checks the same cases and models, not an independent sample.
+
+\section{How to reconstruct the seed-17 comparison}
+\label{sec:recipe}
+These settings come from the original three training records, not the small CPU example. Reconstruct the frozen GTE inputs once. Use the same admitted population for both retrieval arms: 49,147 documents in 47,946 families and 41,372 eligible queries. Do not substitute the smaller sample used to fit linear maps.
+
+\paragraph{Composer.} Append END after the last real leaf. Use 12 layers of width 768 with 12 heads, pre-LayerNorm, gated GELU with 1,152 channels after the gate, rotary positions and no dropout. Layers 1, 4, 7, 10 and 12 attend globally; the others attend up to eight positions on either side. Use rotary bases 160,000 and 10,000 respectively. The model uses BF16 autocasting and normalizes its output in FP32.
+
+\paragraph{Masked arm only.} For 7,500 updates draw spans of 16 leaves; for the remaining 2,500 draw spans of 64. Choose one supported source uniformly per update and then 32 distinct families without replacement. Choose an eligible document per family and a contiguous span uniformly within it. English MLDR, NarrativeQA and Natural Questions support the short spans. Only the first two supply 32 distinct families at length 64. Mask five or twenty positions, respectively, using the two-position procedure in Section~5. Accumulate batches of four spans. Concatenate the root and a sinusoidal encoding of the target's position in the span. Apply a \(1{,}536\to256\to768\) decoder with GELU between the layers and normalize the prediction. Transfer only the composer at step 10,000.
+
+\paragraph{Both retrieval arms.} Initialize query and document projections together at seed 18. Sample 32 queries without replacement, giving each query weight inversely proportional to its source's eligible query count. Keep the required positives and target at least 128 distinct candidates per batch. Do not mine hard negatives. Use temperature 0.07 and score documents in groups of 32. For each of the three runs start a new AdamW optimizer, clip gradient norm at 1, use weight decay 0.01 and warm up linearly for 500 updates to \(3\times10^{-4}\), then decay by cosine toward one tenth of the peak. The separate retrieval schedules each last 10,000 updates. The saved projections and streams support a comparison at matched retrieval exposure, not at matched total training cost.
+
+\subsection{How much does one query affect checkpoint choice?}
+\label{sec:choice}
+For each of the 200 English MLDR DEV queries, select each arm's checkpoint by native nDCG@10 on the other 199, breaking ties in favor of the earlier step. Score only the omitted query with those checkpoints. Neither reranker participates in selection. Unlike the fixed-checkpoint check in Section~3, this procedure changes who chooses the model, not who contributes to the final mean.
+
+\paragraph{Why all eleven checks count.} We have every scheduled mean but not every individual rank. Write \(M_s\) for the full mean at step \(s\) and \(b\) for the winner. Removing one score in \([0,1]\) can shrink the lead in totals by at most one. Thus \(200(M_b-M_s)>1\) rules out \(s\) for every omission. For transfer the closest rival trails by 2.0713 in total. For fresh END only step 9,000 can overtake 10,000; the next rival trails by 1.1247. All necessary ranks survive. We subtract one contribution even when several queries share a rank pattern.
+
+\begin{table}[!htbp]
+\caption{Masked minus fresh nDCG@10. Full uses all queries for selection. Fresh, Masked and Omitted gap score each query after excluding it from selection. Change subtracts the full gap. Counts are gains, losses and ties. K1 and BM25 reorder 1,000 candidates.}
+\label{tab:choice}
+\centering\small\input{choice/selection}
+\end{table}
+
+Transfer selects step 9,000 in all 200 folds. Fresh END selects step 10,000 in 199 folds and 9,000 in one. The switch changes that query's native score but not its score under either reranker. The folds share most queries. This check neither removes earlier design choices on DEV nor estimates performance on a new population.
+
+\subsection{How many negatives does a query see?}
+\label{sec:exposure}
+The same 128 documents need not serve as negatives for all 32 queries. For example, an English MLDR query can use other English MLDR documents but not FiQA documents. After the exclusions below, the two sources with the fewest documents have the smallest median negative counts, even though each source supplies about the same number of query draws (Table~\ref{tab:exposure}).
+
+\begin{table}[!htbp]
+\caption{Seed 17, per retrieval run. Eligible and Seen count distinct TRAIN queries. Draws count presentations, including repeats. Mean, nearest-rank percentiles and range describe assumed negatives per draw. The middle panel partitions all query--document cells. The bottom panel counts distinct documents and the subset of Negative cells involving documents never linked as a positive anywhere in the admitted TRAIN table. These cells are not additional negatives.}
+\label{tab:exposure}
+\centering\small\setlength{\tabcolsep}{4pt}\input{exposure/exposure}
+\end{table}
+
+\paragraph{Rebuilding the masks.}
+First combine positive labels for queries with identical wording within each source, ignoring case and collapsing whitespace. Do this before filtering queries to the training catalog. Keep the original positives and count new links as Added. Reject other sources, self matches and explicit exclusions. Mask the remaining unjudged siblings of a known positive in the same content family. All other allowed documents count as assumed negatives. The two runs match on ordered queries and documents at every update. Two separate calculations reproduced all 40,000 recorded digests: positive and allowed matrices for both runs over 10,000 updates. This checks the recorded pools and labels, not GPU memory or the completeness of judgments.
+
+\paragraph{Why the source matters.}
+Of the 2,958,413 English MLDR negative cells, 1,446,489 involve documents never linked to any TRAIN query. The corresponding count for NarrativeQA is zero. Neither count tells us how often the documents actually answer a query. Repeated presentations are not independent judgments.
+
+\subsection{Where do the negatives come from?}
+\label{sec:origins}
+A document can enter a batch as a positive for one query and count as an assumed negative for another. We therefore separate how a document enters the pool from how each query uses it (Table~\ref{tab:origins}).
+
+\begin{table}[!htbp]
+\caption{Seed 17, per retrieval run. Draws count query presentations. Batch positive, Cover and Fill partition the assumed-negative cells by the step that inserted their document. No fill counts draws with no negative from random fill, not draws without any negative.}
+\label{tab:origins}
+\centering\small\setlength{\tabcolsep}{4pt}\input{origins/origins}
+\end{table}
+
+\paragraph{Reconstruct the pool.}
+Start a PCG64 stream at seed 17. Draw queries as above. Insert their required positives once each. If any row still lacks a negative, add documents that cover those rows. To fill a short pool, draw 128 documents without replacement, append unseen IDs in draw order and stop at 128. Order matters: drawing only the shortfall would change subsequent batches. Of 1,280,000 document positions, positives supplied 426,100, coverage supplied 310 in 310 steps, and random fill supplied 853,590.
+
+\paragraph{Compare with the logs.}
+We generated the orders from TRAIN metadata and the schedule without access to the histories in that run. We fixed their digests before comparison. The orders, mask digests and per-query negative counts matched both histories at all 10,000 steps. A second implementation using the original coverage procedure also matched the insertion boundaries and final generator state. This retrospective check does not verify the optimizer's arithmetic.
+
+Random fill supplied no negative for 26,221 of 63,894 NarrativeQA draws and 11,436 of 63,714 Natural Questions draws. For these two sources, other queries' positives supplied 407,547 of 464,622 and 393,338 of 500,773 negative cells, respectively. Thus the pool width alone describes neither the number nor the origin of a query's competitors. These counts do not measure their relevance or difficulty.
+
+\subsection{Which evaluation candidates did training use?}
+\label{sec:contact}
+The English MLDR catalog shares 15,523 of its 200,000 documents with TRAIN. Matching by ID or exact text hash gives the same set. None is a judged positive for any of the 200 DEV queries. We linked the matches to the reconstructed masks above and to the 320,000 logged spans from masked pretraining. Those spans come from 3,119 distinct training documents, of which 1,468 are in the DEV catalog. A span need not cover a whole document.
+
+\begin{table}[!htbp]
+\caption{Shared documents per run. Link: positive label anywhere in TRAIN. C: sampled for masked pretraining (transfer only). All were assumed negatives; Both also served as positives. Roles were identical at both checkpoints.}
+\label{tab:contact}
+\centering\small\input{contact/contact}
+\end{table}
+
+By step 9,000, every match had entered both the candidate pool and the loss as an assumed negative. Of the 2,609 with a positive TRAIN link, 2,606 also served as positives. None appeared only in pretraining, only in a pool without entering the loss, or in neither stage. The last 1,000 updates changed no document's classification. These are cumulative roles, not counts of gradient updates.
+
+\subsection{Do documents from the training pool change the comparison?}
+\label{sec:overlap}
+We designed this check after seeing the original results but before linking the 15,523 matches to training roles (Table~\ref{tab:contact}). We keep both selected checkpoints, scores and judgments fixed. A positive overrides a conflicting negative.
+
+\paragraph{Removing competitors.}
+Across 200 lists of 1,000 per arm, matches occupy 16,452 positions for fresh END (45--115 per list) and 16,123 for transfer (44--126). These are positions, not distinct documents. At least 874 items remain per list, so the first ten survivors give the exact native top ten among the remaining 184,477 documents.
+
+Reranking only survivors leaves the positive available on 158 fresh and 163 masked lists. To hold depth fixed instead, take the first 500 survivors in \emph{native} order before reranking. Relative to the original top 500, coverage rises from 141 to 144 positives for fresh END and from 143 to 146 for transfer. These records cannot refill to 1,000.
+
+\begin{table}[!htbp]
+\caption{Masked minus fresh nDCG@10, English MLDR DEV. Original depth: 1,000 for Survivors, 500 for Refill. Uniform deletes the same number of nonpositives at random. The last four columns use the actual exclusions; counts are masked wins, losses and ties.}
+\label{tab:overlap}
+\centering\small\setlength{\tabcolsep}{4pt}\input{overlap/overlap}
+\end{table}
+
+\paragraph{How much comes from shortening the list?}
+Protect the positive at rank \(r\) and delete the observed number \(m\) of items uniformly without replacement from the other 999. Rank \(s\) requires \(r-s\) deletions above it. Setting impossible binomial coefficients to zero gives the expected contribution
+\[
+  \sum_{s=1}^{\min(10,r)}
+  \frac{\binom{r-1}{r-s}\binom{1000-r}{m-r+s}}{\binom{999}{m}}
+  \frac{1}{\log_2(1+s)}.
+\]
+An absent positive still contributes zero. Average over all 200 queries per arm, then subtract. This expectation conditions on each list's removal count. It is not a common random catalog, a test of statistical significance or a model of which documents are relevant.
+
+\paragraph{What changes?}
+Deletion alone cannot hurt a covered positive. Native scores improve on 12 fresh and 15 masked queries; K1 improves on 11 per arm. Refilling adds competitors. At depth 500 the K1 gap falls from \(+0.009397\) to \(+0.004745\) (six wins, five losses). The ordering survives both policies, but the margin depends on the competition. Removing candidates cannot undo training, test memorization or rule out paraphrases and unrecorded exposure.
+
+\paragraph{Numerical checks.}
+All 200,000 archived BM25 calibration scores and positions matched exactly. With different batch sizes K1 reproduced 199,830 of 200,000 scores bit for bit (maximum error \(2.98\times10^{-7}\)). Paired rank bins matched across both arms, both depths and all three readers. Counting higher scores and ties with larger IDs reproduced all 4,800 ranks. Counting possible slots for higher-ranked documents independently reproduced the expected scores.

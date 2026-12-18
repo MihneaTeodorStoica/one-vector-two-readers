@@ -1,0 +1,40 @@
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Source & Eligible & Seen & Draws & Mean & P5 & P50 & P95 & Range \\
+\midrule
+FiQA & 5,465 & 5,465 & 64,175 & 40.06 & 29 & 40 & 53 & 16--72 \\
+English MLDR & 9,927 & 9,913 & 64,199 & 46.08 & 36 & 46 & 56 & 22--65 \\
+MS MARCO & 9,967 & 9,954 & 64,018 & 25.20 & 17 & 25 & 33 & 6--44 \\
+NarrativeQA & 15,554 & 15,327 & 63,894 & 7.27 & 3 & 7 & 12 & 1--30 \\
+Natural Questions & 459 & 459 & 63,714 & 7.86 & 4 & 8 & 12 & 1--18 \\
+All sources & 41,372 & 41,118 & 320,000 & 25.34 & 5 & 25 & 52 & 1--72 \\
+\bottomrule
+\end{tabular}
+
+\par\medskip
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Source & Other & Excluded & Sibling & Original & Added & Negative & Total \\
+\midrule
+FiQA & 5,480,305 & 2 & 2 & 163,485 & 0 & 2,570,606 & 8,214,400 \\
+English MLDR & 5,194,853 & 0 & 7 & 64,199 & 0 & 2,958,413 & 8,217,472 \\
+MS MARCO & 6,512,763 & 0 & 2 & 68,602 & 0 & 1,612,937 & 8,194,304 \\
+NarrativeQA & 7,647,289 & 0 & 15 & 63,894 & 2,612 & 464,622 & 8,178,432 \\
+Natural Questions & 7,590,290 & 0 & 615 & 63,714 & 0 & 500,773 & 8,155,392 \\
+All sources & 32,425,500 & 2 & 641 & 423,894 & 2,612 & 8,107,351 & 40,960,000 \\
+\bottomrule
+\end{tabular}
+
+\par\medskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Source & Documents & Never linked & Negative cells on never-linked documents \\
+\midrule
+FiQA & 14,129 & 158 & 17,585 \\
+English MLDR & 22,841 & 12,914 & 1,446,489 \\
+MS MARCO & 10,676 & 0 & 0 \\
+NarrativeQA & 521 & 0 & 0 \\
+Natural Questions & 980 & 521 & 57,249 \\
+All sources & 49,147 & 13,593 & 1,521,323 \\
+\bottomrule
+\end{tabular}

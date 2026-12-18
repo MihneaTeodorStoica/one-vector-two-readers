@@ -1,0 +1,15 @@
+# Direct runtime and test dependencies for the portable commands, CPython 3.12.
+# Use a platform-appropriate PyTorch 2.7.1 wheel; these commands use CPU only.
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.9.1
+requests==2.32.3
+torch==2.7.1
+transformers==4.51.3
+huggingface-hub==0.31.4
+tokenizers==0.21.4
+safetensors==0.8.0
+ir-measures==0.4.3
+pytrec-eval-terrier==0.5.11
+matplotlib==3.10.3
+pytest==8.3.5

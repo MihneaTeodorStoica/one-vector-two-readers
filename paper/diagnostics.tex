@@ -1,0 +1,70 @@
+\clearpage
+\section{Prediction without selecting relevant documents}
+\label{sec:catalog}
+All 200 judged positives have at least nine GTE leaves. Only 40,339 of the 200,000 candidates meet that length threshold. The following check does not use relevance or require a question about the document. We fixed the design after the earlier development analyses and before the catalog comparison. Both evaluations use the same English MLDR corpus. They are not independent replications.
+
+\paragraph{Which documents?} We inspect all 200,000 candidate records. The screen excludes documents with fewer than two leaves, matches to any of the 49,147 admitted TRAIN records by ID, operational family or exact text hash, and all members of repeated candidate families or repeated texts. Here ID and text match the same 15,523 candidates; no other condition adds a document. The screen uses membership in TRAIN, not the later reconstruction of which documents entered the loss (Section~\ref{sec:contact}). Only the sensitivity check in Section~\ref{sec:overlap} removes them from retrieval.
+
+\begin{table}[!htbp]
+\caption{Catalog prediction. Frame counts eligible documents; Docs counts those evaluated. The two long rows contain exactly the same 350 documents. Single counts windows with only one masked target, for which assignment is automatic. No pooled mean across the unequal sampling fractions is reported.}
+\label{tab:catalog-exposure}
+\centering\input{mechanism/exposure}
+\end{table}
+
+\paragraph{Draws.} For lengths 2--15, 16--63 and at least 64, order documents by SHA-256 of the UTF-8 bytes of \texttt{20261217:} followed by the document ID, breaking ties by ID. Take at most 384 per group. Visit the chosen IDs in ascending order in each of the four rows of Table~\ref{tab:catalog-exposure}. The short group uses the entire document. Medium and Long 16 use 16 leaves. Long 64 uses 64. Use one PCG64 stream with seed 20261217 to draw four contiguous windows per document and width, uniform over possible starts. Hide consecutive pairs as in the positive-document check, stopping at exactly $\lceil0.30w\rceil$ masked positions for width $w$. Repetition is allowed. Long 64 minus Long 16 pairs documents, not window starts, masked targets or difficulty. It is not a pure context-length effect.
+
+\paragraph{Predictors.} All four learned predictors completed 10,000 updates with the same recorded spans and masks. E uses a single END vector. R adds the visible count-weighted pool to the projected END state before normalization. P supplies the decoder with a separate projected contextual state for each hidden position; it need not pass the information through END. All three decoders also receive the fixed position encoding. The trained last-visible decoder receives the last visible leaf and position. The two unfitted controls either repeat the unit direction of the visible count-weighted mean (M) or copy the closest visible leaf to each target, choosing the earlier leaf on ties. The latter is not restricted to one summary vector.
+
+\paragraph{Numerical checks.} We evaluate in FP32 and form dot products in FP64. For each of 5,872 windows and six predictors, we checked the diagonal and full average of the pairwise cost matrix against the two formulas. For the first eight documents in each cohort we also replaced all hidden input values and repeated the predictions with unchanged masks. The 128 additional windows gave identical predictions. Neither check supplies new observations. There are 1,118 distinct documents, 1,468 document--width pairs and 45,680 masked target presentations.
+
+\section{What the assignment comparison measures}
+\label{sec:assignment}
+Let the $m$ predictions and targets in a window be $p_i$ and $t_i$. A uniform permutation $\pi$ includes fixed points, so $\mathbb{E}[t_{\pi(i)}]=\bar t$. With bars denoting arithmetic means, not normalized means, the assignment gain is
+\[
+ G=U-L=\frac{1}{m}\sum_i p_i^\top t_i-\bar p^\top\bar t
+   =\frac{1}{m}\sum_i (p_i-\bar p)^\top(t_i-\bar t).
+\]
+This expectation requires no sampled permutations or extra model calls. Reassignment changes neither the visible context nor the predictions. A nonzero gain can reflect local similarity or position cues rather than an understanding of sequence.
+
+\paragraph{Does allowing fixed points explain the width difference?}
+For $m>1$, let $D$ be mean loss over the off-diagonal prediction--target pairs. A permutation that moves every target, drawn uniformly from such permutations, has expected loss $D$. Since $U=L/m+(1-1/m)D$, replacing $U$ by $D$ multiplies $G$ by $m/(m-1)$. Applied to the same long documents, this gives a P minus E assignment advantage of 0.005735 at width 16 ($m=5$) and 0.016428 at width 64 ($m=20$). Thus the ordering by width survives this change of scale. This is an algebraic check, not a second independent estimate. With one target no alternative pairing exists.
+
+\begin{table}[!htbp]
+\caption{Actual loss $L$, expected loss after reassignment $U$, and gain $G=U-L$. Lower losses and higher gains are better. We average over targets, then windows, then documents within each cohort.}
+\label{tab:assignment}
+\centering\small\input{mechanism/prediction}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{All 40 contrasts, with counts of positive, negative and zero differences by document. The last column pairs widths within each document.}
+\label{tab:assignment-effects}
+\centering\small\input{mechanism/effects}
+\par\smallskip Common 95\% sensitivity half-width for all 40 estimates: \input{mechanism/prediction-band}\unskip.
+\end{table}
+
+At width 64, P has larger assignment gain than E on 348 documents but higher loss than M on 331. From width 16 to 64 the mean gain advantage grows by 0.011019 and the E minus P loss gap by 0.005502. The nearest visible leaf has the largest gain in every group, but the lowest loss only in Long 64.
+
+\paragraph{Uncertainty.} We resample documents within each of the three length groups, keeping all systems and windows together, and use identical long-document draws for both widths and their changes. We draw 50,000 replicates with PCG64 seed 20261217, finishing each group before the next. The 95th percentile of the maximum absolute deviation from the observed means gives one unstudentized half-width. A second calculation using document multiplicities reproduced the width within $10^{-12}$. This describes sensitivity to document composition, even for the 350-document census. It is not a finite-population sampling interval or a correction for earlier exploratory choices.
+
+\section{How often does the original pairing win?}
+\label{sec:order}
+A few large margins can outweigh many small errors. To see the distinction, take two hidden positions \(i\) and \(j\) in the same window. The advantage in summed similarity of the original assignment over swapping their targets is
+\[
+ D_{ij}=p_i^\top t_i+p_j^\top t_j-p_i^\top t_j-p_j^\top t_i
+       =(p_i-p_j)^\top(t_i-t_j).
+\]
+Summing over \(i<j\) gives \(m\sum_i p_i^\top t_i-(\sum_i p_i)^\top(\sum_i t_i)=m^2G\). Thus \(G\) depends on the sizes of these advantages. Four margins of \(+0.95\) and six of \(-0.10\), for example, give positive gain but only four wins in ten comparisons.
+
+We score each pair as one if \(D_{ij}>0\), zero if \(D_{ij}<0\) and one half for an exact tie. The mean score \(A\) ignores margin size. Repeating the same prediction at every position gives \(A=1/2\) by construction. A reader can also tie when it copies the same visible neighbor for two targets. This test compares the original assignment with a single swap at a time; it does not solve a global ordering problem.
+
+\paragraph{A new draw of masks.} We designed this check after seeing the gain results and fixed the comparisons before computing any pair choices. We retain all 350 screened documents that support both widths. A fresh PCG64 stream with seed 20261218 draws four windows and masks per document as in Section~\ref{sec:catalog}, first at width 16, then at 64. E, P and the nearest visible neighbor (N) share the draws. We use 64-bit dot products of differences, verify the decisions against the four individual similarities and check the gain identity for each window. Replacing hidden leaf values in the first eight documents at each width leaves the predictions unchanged.
+
+\begin{table}[!htbp]
+\caption{Original versus swapped targets. Each rule faces \(4\binom{5}{2}=40\) choices per document at width 16 and \(4\binom{20}{2}=760\) at width 64. The first three count columns refer to pairs. The \(+/-/=\) counts refer to \emph{documents} with higher, lower or equal score. M is the repeated visible mean.}
+\label{tab:order}
+\centering\small\setlength{\tabcolsep}{5pt}\input{ordinal/order}
+\end{table}
+
+\paragraph{Do gain and frequency agree?} On the fresh width-16 masks P has larger \(G\) than E on 321 documents. Of those, P has a higher \(A\) on 271, ties on six and loses on 44. Among the remaining 29, P wins on five, ties on one and loses on 23. At width 64, P has larger \(G\) on all 350 documents but a lower \(A\) on six. The earlier 348 counts a different draw of masks. N beats both learned predictors on average even with 11,429 exact ties at width 64. The advantage of P over E increases by 0.081338 between widths; the target set and pair distances change with the width.
+
+\paragraph{Unit of analysis.} We average within window and then within document. Pairs share targets; windows share documents. We keep the entire record at both widths together in 50,000 multinomial draws of 350 documents. We restart PCG64 with seed 20261218 and sample the lexicographically sorted joint count profiles at their observed frequencies. As before, we use the 95th percentile of the maximum absolute centered deviation, here over all eleven differences in Table~\ref{tab:order}. This is a separate conditional analysis, not a test of the original masks, a new corpus or an independent training run.

@@ -1,0 +1,1 @@
+{"candidates":200000,"matches":15523,"prefix":9000,"pretrain_updates":10000,"pretrained":3119,"rows":[[11741,false,false,"negative","negative"],[1173,false,true,"negative","negative"],[2311,true,false,"both","both"],[3,true,false,"negative","negative"],[295,true,true,"both","both"]],"schema":"catalog_contact/1","spans_per_update":32,"targets":200,"train":49147,"updates":10000}

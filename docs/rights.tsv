@@ -1,0 +1,269 @@
+path	role	access	license_for_original_material
+.gitignore	local build exclusions	public	MIT
+CITATION.cff	citation metadata	public	MIT
+LICENSE	license for original work	public	MIT
+Makefile	build and direct dependencies	public	MIT
+README.md	reader documentation	public	MIT
+SHA256SUMS	file integrity	public	MIT
+artifact/assignment_summary.py	portable analysis or example	public	MIT
+artifact/catalog_assignment.py	portable analysis or example	public	MIT
+artifact/catalog_contact.py	portable analysis or example	public	MIT
+artifact/catalog_overlap.py	portable analysis or example	public	MIT
+artifact/checkpoint_choice.py	portable analysis or example	public	MIT
+artifact/draw_pools.py	portable analysis or example	public	MIT
+artifact/draw_spans.py	portable analysis or example	public	MIT
+artifact/encode_documents.py	portable analysis or example	public	MIT
+artifact/end_pair.py	portable analysis or example	public	MIT
+artifact/evaluate_grid.py	portable analysis or example	public	MIT
+artifact/evaluate_prediction.py	portable analysis or example	public	MIT
+artifact/evaluate_shortlists.py	portable analysis or example	public	MIT
+artifact/family_transfer.py	portable analysis or example	public	MIT
+artifact/frozen_reader.py	portable analysis or example	public	MIT
+artifact/judgment_sensitivity.py	portable analysis or example	public	MIT
+artifact/label_scope.py	portable analysis or example	public	MIT
+artifact/mechanism_readers.py	portable analysis or example	public	MIT
+artifact/mechanism_tables.py	portable analysis or example	public	MIT
+artifact/original_tables.py	portable analysis or example	public	MIT
+artifact/packed_reader.py	portable analysis or example	public	MIT
+artifact/pair_order.py	portable analysis or example	public	MIT
+artifact/paper_figures.py	portable analysis or example	public	MIT
+artifact/paper_tools.py	TeX bootstrap and offline build	public	MIT
+artifact/precedent_impact.py	portable analysis or example	public	MIT
+artifact/prediction_audit.py	portable analysis or example	public	MIT
+artifact/prefix_effects.py	portable analysis or example	public	MIT
+artifact/prefix_grid.py	portable analysis or example	public	MIT
+artifact/rank_fusion.py	portable analysis or example	public	MIT
+artifact/reader_eligibility.py	portable analysis or example	public	MIT
+artifact/reader_replay.py	portable analysis or example	public	MIT
+artifact/reader_screen.py	portable analysis or example	public	MIT
+artifact/reader_stability.py	portable analysis or example	public	MIT
+artifact/reader_tables.py	portable analysis or example	public	MIT
+artifact/resident_cost.py	portable analysis or example	public	MIT
+artifact/reproduce.py	portable analysis or example	public	MIT
+artifact/run_citations.py	portable analysis or example	public	MIT
+artifact/run_controls.py	portable analysis or example	public	MIT
+artifact/run_pair.py	portable analysis or example	public	MIT
+artifact/run_sampled.py	portable analysis or example	public	MIT
+artifact/search_packed.py	portable analysis or example	public	MIT
+artifact/search_text.py	portable analysis or example	public	MIT
+artifact/shortlist_contrast.py	portable analysis or example	public	MIT
+artifact/state_controls.py	portable analysis or example	public	MIT
+artifact/state_readout.py	portable analysis or example	public	MIT
+artifact/supplementary_claims.py	portable analysis or example	public	MIT
+artifact/target_assignment.py	portable analysis or example	public	MIT
+artifact/tex-files.tsv	public TeX offsets and digests	public	MIT
+artifact/training_exposure.py	portable analysis or example	public	MIT
+artifact/unfitted.py	portable analysis or example	public	MIT
+docs/evidence.md	reader documentation	public	MIT
+docs/evidence.tsv	evidence index	public	MIT
+docs/inputs.md	reader documentation	public	MIT
+docs/protocol.md	evaluation protocol	public	MIT
+docs/rights.tsv	file and license register	public	MIT
+docs/sources.md	source revisions and access limits	public	MIT
+experiments/README.md	reader documentation	public	MIT
+experiments/seed17.json	archived settings	public	MIT
+experiments/serving/dev-latency.py	historical producer source	public	MIT
+experiments/serving/stock-design/design.py	historical producer source	public	MIT
+experiments/serving/stock-design/methods.py	historical producer source	public	MIT
+experiments/serving/stock-design/score-oracle.py	historical producer source	public	MIT
+experiments/serving/stock-design/selective.py	historical producer source	public	MIT
+paper/choice/selection.tex	generated display	public	MIT
+paper/contact/contact.tex	generated display	public	MIT
+paper/diagnostics.tex	report source	public	MIT
+paper/exposure/exposure.tex	generated display	public	MIT
+paper/figures/depth.pdf	generated display	public	MIT
+paper/figures/native_capacity.pdf	generated display	public	MIT
+paper/figures/probes.pdf	generated display	public	MIT
+paper/figures/readers.pdf	generated display	public	MIT
+paper/figures/shortlist.pdf	generated display	public	MIT
+paper/fusion/fusion.tex	generated display	public	MIT
+paper/historical/adapters.tex	generated display	public	MIT
+paper/historical/alignment.tex	generated display	public	MIT
+paper/historical/capacity.tex	generated display	public	MIT
+paper/historical/clock.tex	generated display	public	MIT
+paper/historical/delete.tex	generated display	public	MIT
+paper/historical/e5-gaps.tex	generated display	public	MIT
+paper/historical/e5.tex	generated display	public	MIT
+paper/historical/future.tex	generated display	public	MIT
+paper/historical/legal-seeds.tex	generated display	public	MIT
+paper/historical/schedule.tex	generated display	public	MIT
+paper/historical/state.tex	generated display	public	MIT
+paper/historical/train.tex	generated display	public	MIT
+paper/label_scope/label_scope.tex	generated display	public	MIT
+paper/main.tex	report source	public	MIT
+paper/mechanism/change-band.tex	generated display	public	MIT
+paper/mechanism/changes.tex	generated display	public	MIT
+paper/mechanism/effects.tex	generated display	public	MIT
+paper/mechanism/explicit.tex	generated display	public	MIT
+paper/mechanism/exposure.tex	generated display	public	MIT
+paper/mechanism/prediction-band.tex	generated display	public	MIT
+paper/mechanism/prediction.tex	generated display	public	MIT
+paper/mechanism/reader-band.tex	generated display	public	MIT
+paper/mechanism/reader-gaps.tex	generated display	public	MIT
+paper/mechanism/readers.tex	generated display	public	MIT
+paper/mechanism_readout.tex	report source	public	MIT
+paper/article-source.zip	flat journal source archive	public	MIT
+paper/native_result_tables.tex	report source	public	MIT
+paper/native_training_supplement.tex	report source	public	MIT
+paper/ordinal/order.tex	generated display	public	MIT
+paper/origins/origins.tex	generated display	public	MIT
+paper/overlap/overlap.tex	generated display	public	MIT
+paper/packed/packed.tex	generated display	public	MIT
+paper/practical.tex	report source	public	MIT
+paper/precedents/precedents.tex	generated display	public	MIT
+paper/preprint.pdf	preprint	public	MIT
+paper/reader/expansion.tex	generated display	public	MIT
+paper/reader/geometry.tex	generated display	public	MIT
+paper/reader/labels.tex	generated display	public	MIT
+paper/reader/legal-pair.tex	generated display	public	MIT
+paper/reader/legal.tex	generated display	public	MIT
+paper/reader/length.tex	generated display	public	MIT
+paper/reader/link.tex	generated display	public	MIT
+paper/reader/lists.tex	generated display	public	MIT
+paper/reader/paths.tex	generated display	public	MIT
+paper/reader/prediction.tex	generated display	public	MIT
+paper/reader/reader-gaps.tex	generated display	public	MIT
+paper/reader/readers.tex	generated display	public	MIT
+paper/reader/stability.tex	generated display	public	MIT
+paper/reader_studies.tex	report source	public	MIT
+paper/readout/readout.tex	generated display	public	MIT
+paper/references.bib	shared bibliography	public	MIT
+paper/resident/resident.tex	generated display	public	MIT
+paper/reuse/reuse.tex	generated display	public	MIT
+paper/supplement.pdf	technical supplement	public	MIT
+paper/supplement.tex	report source	public	MIT
+paper/unfitted/unfitted.tex	generated display	public	MIT
+requirements-cpu.lock	Python CPU wheel versions and digests	public	MIT
+requirements.txt	build and direct dependencies	public	MIT
+results/assignment.json	aggregate, counts or evidence locators	public	MIT
+results/completeness.json	aggregate, counts or evidence locators	public	MIT
+results/contact.json	aggregate, counts or evidence locators	public	MIT
+results/exposure.json	aggregate, counts or evidence locators	public	MIT
+results/figures.json	aggregate, counts or evidence locators	public	MIT
+results/fusion.json	aggregate, counts or evidence locators	public	MIT
+results/grid.json	aggregate, counts or evidence locators	public	MIT
+results/label_scope.json	aggregate, counts or evidence locators	public	MIT
+results/labels.json	aggregate, counts or evidence locators	public	MIT
+results/mechanism.json	aggregate, counts or evidence locators	public	MIT
+results/order.json	aggregate, counts or evidence locators	public	MIT
+results/original-claims.tsv	aggregate, counts or evidence locators	public	MIT
+results/origins.json	aggregate, counts or evidence locators	public	MIT
+results/overlap.json	aggregate, counts or evidence locators	public	MIT
+results/packed.json	aggregate, counts or evidence locators	public	MIT
+results/paired-sensitivity.json	aggregate, counts or evidence locators	public	MIT
+results/precedents.json	aggregate, counts or evidence locators	public	MIT
+results/prediction.json	aggregate, counts or evidence locators	public	MIT
+results/prefix.json	aggregate, counts or evidence locators	public	MIT
+results/readout.json	aggregate, counts or evidence locators	public	MIT
+results/resident.json	aggregate, counts or evidence locators	public	MIT
+results/reuse.json	aggregate, counts or evidence locators	public	MIT
+results/stability.json	aggregate, counts or evidence locators	public	MIT
+results/supplementary.json	aggregate, counts or evidence locators	public	MIT
+results/transfer.json	aggregate, counts or evidence locators	public	MIT
+results/unfitted.json	aggregate, counts or evidence locators	public	MIT
+src/onevector/__init__.py	historical producer source	public	MIT
+src/onevector/artifacts.py	historical producer source	public	MIT
+src/onevector/data.py	historical producer source	public	MIT
+src/onevector/encoder.py	historical producer source	public	MIT
+src/onevector/evaluate.py	historical producer source	public	MIT
+src/onevector/models.py	historical producer source	public	MIT
+src/onevector/objectives.py	historical producer source	public	MIT
+studies/phase2/acquisition.py	historical producer source	public	MIT
+studies/phase2/adapt_encoder.py	historical producer source	public	MIT
+studies/phase2/adapted_native_dev.py	historical producer source	public	MIT
+studies/phase2/analyze_encoder_pool_metadata.py	historical producer source	public	MIT
+studies/phase2/analyze_legal_negative_pool.py	historical producer source	public	MIT
+studies/phase2/analyze_legal_seed_variability.py	historical producer source	public	MIT
+studies/phase2/analyze_masked_root_use.py	historical producer source	public	MIT
+studies/phase2/analyze_modern_cohort.py	historical producer source	public	MIT
+studies/phase2/analyze_modern_curve.py	historical producer source	public	MIT
+studies/phase2/buffered_secondary_storage.py	historical producer source	public	MIT
+studies/phase2/compare_masked_fresh_end.py	historical producer source	public	MIT
+studies/phase2/compare_masked_last_decoder.py	historical producer source	public	MIT
+studies/phase2/confirmation_family.py	historical producer source	public	MIT
+studies/phase2/contrastive_gradcache.py	historical producer source	public	MIT
+studies/phase2/encoder_checkpoint_storage.py	historical producer source	public	MIT
+studies/phase2/encoder_compact.py	historical producer source	public	MIT
+studies/phase2/encoder_compact_native.py	historical producer source	public	MIT
+studies/phase2/encoder_compact_native_batched.py	historical producer source	public	MIT
+studies/phase2/encoder_gradcache.py	historical producer source	public	MIT
+studies/phase2/encoder_scientific.py	historical producer source	public	MIT
+studies/phase2/encoder_secondary.py	historical producer source	public	MIT
+studies/phase2/encoding.py	historical producer source	public	MIT
+studies/phase2/expanded_features.py	historical producer source	public	MIT
+studies/phase2/joint_scaling.py	historical producer source	public	MIT
+studies/phase2/large_encoder.py	historical producer source	public	MIT
+studies/phase2/lexical.py	historical producer source	public	MIT
+studies/phase2/local/campaign_configs/masked_chunk_v1/native_control_family_v1/dispatch_fresh_end_v1.py	historical producer source	public	MIT
+studies/phase2/local/campaign_configs/masked_chunk_v1/native_transfer_v1/dispatch.py	historical producer source	public	MIT
+studies/phase2/long_supply_candidates.py	historical producer source	public	MIT
+studies/phase2/masked_chunk_model.py	historical producer source	public	MIT
+studies/phase2/masked_chunk_pretrain.py	historical producer source	public	MIT
+studies/phase2/masked_io.py	historical producer source	public	MIT
+studies/phase2/masked_last_decoder.py	historical producer source	public	MIT
+studies/phase2/masked_retrieval_transfer.py	historical producer source	public	MIT
+studies/phase2/modern_cli.py	historical producer source	public	MIT
+studies/phase2/modern_composer.py	historical producer source	public	MIT
+studies/phase2/modern_retention.py	historical producer source	public	MIT
+studies/phase2/modern_train.py	historical producer source	public	MIT
+studies/phase2/native.py	historical producer source	public	MIT
+studies/phase2/prepare_legal_negative_pool.py	historical producer source	public	MIT
+studies/phase2/prepare_nq_train_supply.py	historical producer source	public	MIT
+studies/phase2/prepare_source_controls.py	historical producer source	public	MIT
+studies/phase2/pretrain.py	historical producer source	public	MIT
+studies/phase2/pretrained_native.py	historical producer source	public	MIT
+studies/phase2/reign.py	historical producer source	public	MIT
+studies/phase2/released_large_native_dev.py	historical producer source	public	MIT
+studies/phase2/retrieval.py	historical producer source	public	MIT
+studies/phase2/retrieval_supply_admission.py	historical producer source	public	MIT
+studies/phase2/scientific_screen.py	historical producer source	public	MIT
+studies/phase2/state_budget.py	historical producer source	public	MIT
+studies/phase2/supply_reference_catalog.py	historical producer source	public	MIT
+studies/phase2/teacher_spans.py	historical producer source	public	MIT
+studies/phase2/train_native.py	historical producer source	public	MIT
+studies/phase2/untrained_native_dev.py	historical producer source	public	MIT
+tests/test_assignment_summary.py	constructed tests	public	MIT
+tests/test_catalog_assignment.py	constructed tests	public	MIT
+tests/test_catalog_contact.py	constructed tests	public	MIT
+tests/test_catalog_overlap.py	constructed tests	public	MIT
+tests/test_checkpoint_choice.py	constructed tests	public	MIT
+tests/test_draw_pools.py	constructed tests	public	MIT
+tests/test_draw_spans.py	constructed tests	public	MIT
+tests/test_encode_documents.py	constructed tests	public	MIT
+tests/test_end_pair.py	constructed tests	public	MIT
+tests/test_evaluate_grid.py	constructed tests	public	MIT
+tests/test_evaluate_prediction.py	constructed tests	public	MIT
+tests/test_evaluate_shortlists.py	constructed tests	public	MIT
+tests/test_family_transfer.py	constructed tests	public	MIT
+tests/test_frozen_reader.py	constructed tests	public	MIT
+tests/test_judgment_sensitivity.py	constructed tests	public	MIT
+tests/test_label_scope.py	constructed tests	public	MIT
+tests/test_mechanism_readers.py	constructed tests	public	MIT
+tests/test_mechanism_tables.py	constructed tests	public	MIT
+tests/test_original_tables.py	constructed tests	public	MIT
+tests/test_packed_reader.py	constructed tests	public	MIT
+tests/test_pair_order.py	constructed tests	public	MIT
+tests/test_paper_tools.py	constructed tests	public	MIT
+tests/test_precedent_impact.py	constructed tests	public	MIT
+tests/test_prediction_audit.py	constructed tests	public	MIT
+tests/test_prefix_effects.py	constructed tests	public	MIT
+tests/test_rank_fusion.py	constructed tests	public	MIT
+tests/test_reader_eligibility.py	constructed tests	public	MIT
+tests/test_reader_replay.py	constructed tests	public	MIT
+tests/test_reader_screen.py	constructed tests	public	MIT
+tests/test_reader_stability.py	constructed tests	public	MIT
+tests/test_reader_tables.py	constructed tests	public	MIT
+tests/test_resident_cost.py	constructed tests	public	MIT
+tests/test_run_citations.py	constructed tests	public	MIT
+tests/test_run_controls.py	constructed tests	public	MIT
+tests/test_run_pair.py	constructed tests	public	MIT
+tests/test_run_sampled.py	constructed tests	public	MIT
+tests/test_search_packed.py	constructed tests	public	MIT
+tests/test_search_text.py	constructed tests	public	MIT
+tests/test_shortlist_contrast.py	constructed tests	public	MIT
+tests/test_state_controls.py	constructed tests	public	MIT
+tests/test_state_readout.py	constructed tests	public	MIT
+tests/test_supplementary_claims.py	constructed tests	public	MIT
+tests/test_target_assignment.py	constructed tests	public	MIT
+tests/test_training_exposure.py	constructed tests	public	MIT
+tests/test_unfitted.py	constructed tests	public	MIT

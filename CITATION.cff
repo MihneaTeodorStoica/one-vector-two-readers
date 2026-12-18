@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the preprint below."
+type: software
+title: "One Vector, Two Readers: Predictive Fit and Retrieval Utility in Long Documents"
+authors:
+  - family-names: Stoica
+    given-names: Mihnea-Teodor
+    orcid: "https://orcid.org/0009-0005-2173-6580"
+license: MIT
+repository-code: "https://github.com/MihneaTeodorStoica/one-vector-two-readers"
+preferred-citation:
+  type: report
+  title: "One Vector, Two Readers: Predictive Fit and Retrieval Utility in Long Documents"
+  authors:
+    - family-names: Stoica
+      given-names: Mihnea-Teodor
+      orcid: "https://orcid.org/0009-0005-2173-6580"
+  year: 2026
+  url: "https://github.com/MihneaTeodorStoica/one-vector-two-readers/blob/main/paper/preprint.pdf"

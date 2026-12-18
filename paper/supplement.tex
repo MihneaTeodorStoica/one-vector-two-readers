@@ -1,0 +1,29 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\ndcg}{\mathrm{nDCG}@10}
+\newcommand{\doi}[1]{\url{https://doi.org/#1}}
+\hypersetup{pdfauthor={Mihnea-Teodor Stoica},pdftitle={One Vector, Two Readers: Online Resource 1}}
+\emergencystretch=1em
+\begin{document}
+\begin{center}
+\textit{Journal of Intelligent Information Systems} \enspace --- \enspace Online Resource 1\par
+\medskip
+{\Large\bfseries One Vector, Two Readers: Predictive Fit and Retrieval Utility in Long Documents\par}
+\medskip
+Mihnea-Teodor Stoica (corresponding author)\\
+Independent researcher, Bucharest, Romania\\
+\href{mailto:stoicamihnea2009@gmail.com}{stoicamihnea2009@gmail.com}
+\quad ORCID: \href{https://orcid.org/0009-0005-2173-6580}{0009-0005-2173-6580}
+\end{center}
+This supplement reports development experiments and checks their results. It contains no held-out results, query identifiers or document text.
+\input{native_training_supplement.tex}
+\input{native_result_tables.tex}
+\input{reader_studies.tex}
+\input{diagnostics.tex}
+\input{mechanism_readout.tex}
+\input{practical.tex}
+\bibliographystyle{spmpsci}
+\bibliography{references}
+\end{document}

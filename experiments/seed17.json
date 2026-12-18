@@ -1,0 +1,194 @@
+{
+  "common": {
+    "architecture": {
+      "block": "modern",
+      "global_every": 3,
+      "global_rope_theta": 160000.0,
+      "gradient_checkpointing": true,
+      "heads": 12,
+      "hidden": 768,
+      "intermediate": 1152,
+      "layers": 12,
+      "local_window": 16,
+      "position": "rope",
+      "rope_theta": 10000.0
+    },
+    "batch_size": 32,
+    "clip": 1.0,
+    "device": "cuda",
+    "encoder": {
+      "document_prefix": "",
+      "leaf_total": 512,
+      "max_total": 8192,
+      "model_id": "Alibaba-NLP/gte-modernbert-base",
+      "name": "gte",
+      "pooling": "cls",
+      "query_prefix": "",
+      "revision": "e7f32e3c00f91d699e8c43b53106206bcc72bb22"
+    },
+    "lr": 0.0003,
+    "minimum_rate_ratio": 0.1,
+    "optimizer": "AdamW",
+    "precision": "bf16",
+    "readout": "end",
+    "runtime": {
+      "numpy": "2.2.6",
+      "torch": "2.7.1+cu126"
+    },
+    "schedule": "linear warmup then cosine",
+    "seed": 17,
+    "steps": 10000,
+    "warmup": 500,
+    "weight_decay": 0.01
+  },
+  "masked_pretraining": {
+    "availability": {
+      "16": {
+        "documents_shorter_than_span": 46028,
+        "eligible_families_by_source": {
+          "mldr_en": 2189,
+          "narrativeqa": 517,
+          "natural_questions": 277
+        },
+        "supported_sources": [
+          "mldr_en",
+          "narrativeqa",
+          "natural_questions"
+        ],
+        "unsupported_sources": [
+          "fiqa",
+          "msmarco_qa_v2_1"
+        ]
+      },
+      "64": {
+        "documents_shorter_than_span": 48634,
+        "eligible_families_by_source": {
+          "mldr_en": 35,
+          "narrativeqa": 456,
+          "natural_questions": 12
+        },
+        "supported_sources": [
+          "mldr_en",
+          "narrativeqa"
+        ],
+        "unsupported_sources": [
+          "fiqa",
+          "msmarco_qa_v2_1",
+          "natural_questions"
+        ]
+      }
+    },
+    "external_seconds": 2436.59,
+    "resolved_sha256": "ef8e740bd887e2d4aa6add2dc419f6adbc465a9e40de553f2d3d0f4815663edc",
+    "selection_sha256": "e3dc29e6284fe8ce0561b3363e39e8e75289cfbe9576ef2bf1cb862632f0a9d0",
+    "settings": {
+      "curriculum": [
+        {
+          "span_leaves": 16,
+          "until_step": 7500
+        },
+        {
+          "span_leaves": 64,
+          "until_step": 10000
+        }
+      ],
+      "decoder_hidden": 256,
+      "dimension": 768,
+      "mask_fraction": 0.3,
+      "mask_span": 2,
+      "microbatch": 4,
+      "objective": "root"
+    },
+    "trainable_parameters": 61953280,
+    "work": {
+      "chunk_presentations": 8960000,
+      "document_span_presentations": 320000,
+      "hidden_content_tokens": 1424380919,
+      "masked_chunk_predictions": 2800000,
+      "new_encoder_forward_calls": 0,
+      "optimizer_updates": 10000,
+      "represented_content_tokens": 4557962768,
+      "visible_chunk_presentations": 6160000
+    }
+  },
+  "paired_receipt_sha256": "e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc",
+  "purpose": "Numerical training settings and provenance, not an execution config or grant. Exploratory English MLDR DEV; never a held-out result.",
+  "retrieval": {
+    "checked_head_elements": 395008,
+    "documents_by_source": {
+      "fiqa": 14129,
+      "mldr_en": 22841,
+      "msmarco_qa_v2_1": 10676,
+      "narrativeqa": 521,
+      "natural_questions": 980
+    },
+    "families": 47946,
+    "fresh": {
+      "external_seconds": 4799.33,
+      "initialization": "fresh composer",
+      "resolved_sha256": "898e340cba85bf805b0bcbdc0060934ffe0f9d075a9cd1fb963215bb11a95ba7"
+    },
+    "head_initialization_seed": 18,
+    "mask_tensors_reconstructed": false,
+    "masked": {
+      "external_seconds": 4710.06,
+      "initialization": "completed masked composer only",
+      "resolved_sha256": "6762993624e1758ee958807ffb272d15707168834ac224246e0f666791124f88"
+    },
+    "matched_logged_rows": {
+      "candidate_count": 10000,
+      "document_ids": 10000,
+      "document_token_presentations": 10000,
+      "effective_assumed_negatives": 10000,
+      "effective_assumed_negatives_per_query": 10000,
+      "leaf_presentations": 10000,
+      "next_update_lr": 10000,
+      "query_ids": 10000,
+      "step": 10000
+    },
+    "queries_by_source": {
+      "fiqa": 5465,
+      "mldr_en": 9927,
+      "msmarco_qa_v2_1": 9967,
+      "narrativeqa": 15554,
+      "natural_questions": 459
+    },
+    "settings": {
+      "candidate_count": 128,
+      "dev_sources": [
+        "mldr_en"
+      ],
+      "document_microbatch": 32,
+      "document_projection": true,
+      "eval_every": 1000,
+      "eval_microbatch": 32,
+      "hard_negatives_per_query": 0,
+      "head_hidden": 128,
+      "query_projection": true,
+      "source_query_weights": {
+        "fiqa": 1.0,
+        "mldr_en": 1.0,
+        "msmarco_qa_v2_1": 1.0,
+        "narrativeqa": 1.0,
+        "natural_questions": 1.0
+      },
+      "temperature": 0.07,
+      "train_sources": [
+        "mldr_en",
+        "fiqa",
+        "narrativeqa",
+        "msmarco_qa_v2_1",
+        "natural_questions"
+      ]
+    }
+  },
+  "schema": "archived_end_settings/1",
+  "sources_sha256": {
+    "studies/phase2/joint_scaling.py": "ff3a41111a8da87fa0ad3e1688f66aa3ac8f8b5b38f03ff0f4869f4f2440963b",
+    "studies/phase2/masked_chunk_model.py": "98b81c5e043b5d9a934de537f30e211e9f37276859d54a3d3d70a472b0e86836",
+    "studies/phase2/masked_chunk_pretrain.py": "e9cbc3297fd6cac598a50e4d0d4a1397dc4b5104ad7285517f17fa2c89328d6b",
+    "studies/phase2/masked_retrieval_transfer.py": "830f1d6a9f10ee9c15166524428e5009ae0ae481be6142559e4ff179934a371e",
+    "studies/phase2/modern_composer.py": "2a828940ab22c32ab7f0a1d236745ac7248a0b74e45a3985fd0dd90b75f6bfcc",
+    "studies/phase2/train_native.py": "a7e69881577174bc637e94af227ca0395862907a6857fdb44882a67c317931f8"
+  }
+}

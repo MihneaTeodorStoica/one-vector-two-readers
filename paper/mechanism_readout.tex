@@ -1,0 +1,71 @@
+\clearpage
+\section{Retrieval with the three masked encoders}
+\label{sec:mechanism-readout}
+A predictor can distinguish hidden positions without learning to concentrate that information in one document vector. We remove the masks, discard all decoders and read one vector per document. E and P export the normalized projection of END. During prediction training, the loss for E reads that projection, while the loss for P reads projected contextual states instead. The position and END states share the Transformer and output projection. P is therefore neither a second END-bottleneck fit nor a model without END. R adds the count-weighted pool to the END projection before normalization. We also evaluate the unmodified count-weighted mean (M) and the fresh END initialization (F). No retrieval heads are used.
+
+\paragraph{Which training pairs?} For this comparison we build the maps from the population admitted for the seed-17 retrieval experiment, not the earlier three-source collection of 38,033 queries. Starting with 41,372 TRAIN queries, we discard a query if it or a member of any original positive family has an explicit restriction, if the family intersects the evaluation catalog by ID, recorded family or text hash, or if the query matches a DEV ID or normalized question. We case-fold and join Unicode word tokens with single spaces. A retained question keeps all its original positives. Every candidate remains in the search.
+
+Of the 2,758 discarded queries, all touch a restricted family that also intersects the candidate set by ID and text hash; 2,669 have an explicit query restriction too. The screen leaves 47,832 positive links to 32,825 documents in 31,995 families. An absent restriction is not affirmative evidence of eligibility. We assess this distinction separately below.
+
+\begin{table}[!htbp]
+\caption{Queries available to fit the readers. The last column also requires an explicit positive eligibility flag for the query and every member of each positive family. Admission for the earlier training runs is unchanged.}
+\label{tab:reader-sources}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Source & Admitted & Screened & Explicit only \\
+\midrule
+FiQA & 5,465 & 5,465 & 5,464 \\
+English MLDR & 9,927 & 7,254 & 7,236 \\
+MS MARCO QA & 9,967 & 9,959 & 0 \\
+NarrativeQA & 15,554 & 15,524 & 15,494 \\
+Natural Questions & 459 & 412 & 0 \\
+\midrule
+Total & 41,372 & 38,614 & 28,194 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How do we fit the readers?} We use the squared-error objective above, again splitting one unit of weight among the positives of each training query. Orthogonal fits allow reflections. Ridge uses the fixed penalty $1/768$. For each root we compare direct scoring with three pairs of fitted readers: original links, a single cyclic permutation of the queries within each source (PCG64 seed 20261216), and original links without English MLDR (31,360 queries). This last control removes MLDR from map fitting, not from pretraining. The shuffle changes the links, not the distribution of document sets. A shared positive can survive a permutation. We fit in FP64, score normalized mapped documents in FP32, and break exact ties by descending document ID.
+
+\paragraph{What can be inferred?} We use the same 200 English MLDR DEV queries against all 200,000 documents. R@\(k\) is the fraction of all queries with a positive in the first \(k\) ranks. RR@100 averages reciprocal rank, with zero beyond rank 100. These results concern a specific readout from a fixed encoder, not the quality of a trained retriever. The new training sources, exclusions and distribution of positive sets differ from the earlier comparison. Subtracting the two studies' scores would not isolate an effect of adding training data.
+
+\paragraph{What depends on the links?} After the shuffle, 25 queries still share a positive with their replacements. None of the ten shuffled fits places a judged positive in the top ten. With the original pairs, E loses to F on 124 queries and wins on none under the orthogonal map; with ridge it wins on 50 and loses on nine. Excluding MLDR reduces the ridge advantage from \(+0.139053\) to \(+0.022415\). The latter falls inside the common half-width. Even R, which retains a path from the weighted mean to its output, trails that mean by 0.489014 with the paired orthogonal map and 0.234329 with paired ridge.
+
+\clearpage
+\begin{table}[!htbp]
+\caption{Five-source fits. Reader: O is orthogonal, R is ridge, Other omits MLDR. Root: R is residual.}
+\label{tab:mechanism-readers}
+\centering\small\renewcommand{\arraystretch}{0.96}\input{mechanism/readers}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{All 49 nDCG@10 differences and counts of gains, losses and ties. M is the weighted mean; F is fresh END.}
+\label{tab:mechanism-gaps}
+\centering\small\setlength{\tabcolsep}{4pt}\input{mechanism/reader-gaps}
+\par\smallskip Common 95\% sensitivity half-width for all 49 estimates: \input{mechanism/reader-band}\unskip.
+\end{table}
+
+\clearpage
+\section{What if missing eligibility is disqualifying?}
+\label{sec:eligibility}
+We decided this check after examining the metadata but before measuring the five-source reader results. Among the 38,614 retained queries, 10,401 have no explicit query flag. All 10,401 have a positive family with at least one missing document flag. The family rule removes another 19 queries. This leaves 36,699 links from 28,194 queries to 21,724 documents in 21,709 families. No MS MARCO or Natural Questions queries remain. This is a joint change in sample size and source mix, not an estimate of bias due to missing flags.
+
+\begin{table}[!htbp]
+\caption{Only true pairs are refitted. Prior nDCG is the corresponding five-source score from Table~\ref{tab:mechanism-readers}. The remaining columns use only explicit eligibility for map fitting. All query and document vectors stay fixed.}
+\label{tab:explicit}
+\centering\small\input{mechanism/explicit}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Gap is first minus second in nDCG@10 after refitting. Change subtracts the corresponding original gap. Adjacent columns count positive, negative and zero per-query values of each quantity.}
+\label{tab:eligibility-changes}
+\centering\small\setlength{\tabcolsep}{3.4pt}\input{mechanism/changes}
+\par\smallskip Common 95\% sensitivity half-width for the 14 gaps and 14 changes: \input{mechanism/change-band}\unskip.
+\end{table}
+
+\paragraph{Compare changes directly.} With explicit eligibility and ridge, P falls behind E by 0.114543 nDCG@10 (14 wins, 49 losses, 137 ties). The gap was 0.062384 in the larger sample. The corresponding change is \(-0.052159\): it lies within the common half-width of 0.076437, as do the other 13 changes. A gap that clears a band on one sample but not the other does not establish that the samples differ. Nor do these results establish equivalence.
+
+\paragraph{Paired uncertainty.} Each query contributes one path of ranks across systems, with ranks 1--100 retained, 101--1,000 grouped, and deeper ranks grouped separately. We sort the distinct paths lexicographically and draw multinomial counts with probabilities equal to their observed frequencies. For each family of differences we use 50,000 draws of 200 queries (PCG64 seed 20261217), taking the 95th percentile of the largest absolute centered difference. The first family covers all 35 cells via 49 contrasts; the second joins the ten original and ten refitted cells before forming differences of differences. We do not treat two rankings of one query as independent. The bands are conditional on training, labels and earlier analytic choices, not joint coverage across the two studies.
+
+\paragraph{Checks.} We verify reader optimality, compare twelve complete sorts per cell with the rank-counting procedure, and calculate the metrics and contrast signs again from private ranks before grouping. The released counts support paired replay without query IDs. These checks do not exclude pretraining exposure, shared semantics or human judgment error.

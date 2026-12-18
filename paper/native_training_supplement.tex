@@ -1,0 +1,150 @@
+\section{Audit boundary and training exposure}
+\label{sec:coverage}
+The native English MLDR evaluation retains all candidate documents and original labels. It reports query-macro nDCG@10, reciprocal rank at 100 and recall at the specified depth after eligibility. Exact score ties use descending document ID, with no near-tie tolerance. The eight frozen GTE arms use their own step-zero values and select the earliest native DEV maximum at a positive multiple of 1,000 through 50,000. The \href{https://github.com/MihneaTeodorStoica/one-vector-two-readers}{study repository} maps recipes, dataset revisions and claims to the saved results.
+
+We match training streams within comparisons, not across them. The frozen retrieval recipe uses FiQA, English MLDR and NarrativeQA~\cite{fiqa,mldr,narrativeqa}. The transfer study also uses MS MARCO QA v2.1 and Natural Questions~\cite{msmarco,nq}. In pretraining, END/root and last-visible each see 320,000 windows in 10,000 updates. Each makes 2,800,000 predictions of detached chunk vectors, not relevance judgments. Transfer and fresh END start retrieval with identical heads and use the same logged inputs. This match neither equates total training time nor verifies the mask tensors used on the GPU.
+
+\paragraph{Target reuse.} For seed 17, we regenerated the END/root draws from the ordered TRAIN metadata and chunk lengths. We fixed the sequence before comparing it with the log. All windows and masks matched. After we merged overlapping intervals within each document, the draws covered 97,097,262 source-token positions in 3,119 documents. Of the 191,879 distinct chunk positions, 186,218 were targets at least once and 5,661 appeared only as context.
+
+\begin{table}[!htbp]
+\caption{Seed-17 masked pretraining. Windows count distinct combinations of document, start and width, ignoring masks. The last three columns count predictions by the position's history before that update: never sampled, visible only, or already a target. History continues across the width change.}
+\label{tab:reuse}
+\centering\small\setlength{\tabcolsep}{4pt}\input{reuse/reuse.tex}
+\end{table}
+
+The shift from 16 to 64 chunks added no documents but introduced 18,109 first-time targets (Table~\ref{tab:reuse}). Of these, 17,423 had already appeared as visible context. The source mix also changed: each update needs 32 distinct eligible families from one source. Only 12 Natural Questions families had a document long enough for width 64, so that phase drew from English MLDR and NarrativeQA alone. These counts track positions within documents, not distinct meanings, memorization or effects on ranking.
+
+\paragraph{Reproducibility boundary.} The original aggregate audit checked saved numbers only. Section~\ref{sec:repeat} separates the later CPU reruns by their starting inputs. The E5 selection diagnostic is distinct from native DEV. Dense serving clocks start from built indexes and cached queries; the lexical timer includes tokenization.
+
+\section{Matched exposures and diagnostic boundaries}
+\label{sec:gates}
+\paragraph{Masked variants.} Residual/root and END/positions each finish 10,000 pretraining updates. Recorded spans, masks, work and learning rates match END/root.
+
+Table~\ref{tab:masked-fit} reports TRAIN fit only. Pooled/root stops at step 8,166, before selection. The old wall target applies only to the original stack.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Condition & TRAIN distance & External s \\
+\midrule
+END/root & 0.133067 & --- \\
+Residual/root & 0.133752 & 33,851.38 \\
+END/positions & 0.094962 & 34,293.81 \\
+\bottomrule
+\end{tabular}
+\caption{Final 100-update mean cosine distance and total external training time for the two newer variants. These are not matched-compute runs.}
+\label{tab:masked-fit}
+\end{table}
+
+\paragraph{Encoder adaptation.} The two full E5 arms match recorded query and document order, with no provided negatives. Each commits 1,000 updates with 32,000 query and 128,000 document presentations. Each processes 392,321,648 native input tokens. These totals exclude failed and replayed steps. Pairwise masks were not stored. Pooling has no composer optimizer group. A smaller diagnostic, not native DEV, selects weighted pooling at 800 and flat at 1,000. Released headless pooling has no trained checkpoint.
+
+\paragraph{Storage versus serving.} Reducing precision from FP32 to FP16 changes the top-ten order on seven queries at \(K=1\) and four at \(K=2\), but never the per-query nDCG@10. Scoring two segments by their maximum gives the same mean gain at either precision. Without the fitted heads the gain is also unchanged, although the full top-1,000 order differs on every query in both profiles. Tied metrics do not imply identical lists. The postings follow-on has no verified final receipt here.
+
+\paragraph{Saved rankings.} Does K2 improve on BM25 alone? Does adding BM25 change the gap between the two E5 models? Section~\ref{sec:fusion} tests both comparisons on saved lists, without measuring the cost of serving a live hybrid.
+
+\paragraph{Prospective confirmation.} The registered fixed-seed, fixed-corpus design retains 800 official queries for reporting and 795 primary queries in 793 operational groups. Its \(+0.010\) nDCG@10 margin is prospective. The local freeze validated metadata only; the separately registered cloud design was not admitted. No held-out scores are available for this packet.
+
+\paragraph{Other scopes.} The earlier QASPER source-paper recovery and BRIGHT cohorts have different candidates, metrics and selection conventions. We do not combine those results with native English MLDR or the legal experiment. The in-memory timing study measures one CPU search at a time, not end-to-end deployment, concurrent throughput or GPU serving. We claim no held-out effect or universal length result.
+
+\section{Does adding BM25 change the comparison?}
+\label{sec:fusion}
+
+Last-layer E5 ranks below frozen E5 on dense nDCG@10, but above it when each list is fused with BM25. A reversal of two point estimates is not a test of their difference. For each query, we subtract the dense gap (last layer minus frozen) from the gap after fusion. The last row of Table~\ref{tab:fusion} reports the mean of these paired changes. It is positive, but the band includes zero. On 168 of 200 queries the gap does not change. Both fused E5 lists score below BM25 alone (frozen: 0.647740; last layer: 0.649617; BM25: 0.652015).
+
+\begin{table}[!htbp]
+\caption{Changes in nDCG@10 on English MLDR DEV. The E5 rows compare the last layer with the frozen encoder. Change of gap means fused minus dense. Signs count positive, negative and zero per-query differences. The four rows share one 95\% band construction.}
+\label{tab:fusion}
+\centering\small\setlength{\tabcolsep}{3pt}\input{fusion/fusion.tex}
+\end{table}
+
+\paragraph{Coverage is not rank quality.} Adding K2 FP16 to BM25 raises the number of judged positives in the first 1,000 from 192 to 195. Even in the first ten, the count rises from 151 to 153. Yet mean nDCG@10 falls from 0.652015 to 0.651796. The gains on 32 queries sum to less than the losses on 27. A higher hit count does not guarantee a better ordering near the top.
+
+\paragraph{Fixed lists and rule.} For each of the same 200 queries, we used four saved lists of 1,000 documents from a catalog of 200,000: BM25, K2 FP16, frozen E5 and last-layer E5. Each query has one judged positive. We fused BM25 with each dense list separately. An item at one-based rank \(r\) receives \(1/(60+r)\) from that list and zero if absent. We sort the union by the exact sum, then by descending document ID. A separate implementation using fractions recovered all 1,400 positive-rank outcomes from the 800,000 input positions. This checks arithmetic on the same inputs, not an independent experiment.
+
+\paragraph{Paired uncertainty.} We fixed the four comparisons after seeing the original DEV scores but before this analysis. On each of 50,000 draws (PCG64 seed 20261218), we sampled 200 queries with replacement, keeping the seven results for a query together. We centered each of the four resampled means at its observed mean and took the largest absolute deviation. The 95th percentile of those maxima gives the common half-width. All four bands include zero. They describe sensitivity to the query sample for these fixed runs and judgments, not equivalence, training variability or the effects of earlier model selection. We did not tune the fusion rule or evaluate it on held-out queries.
+
+The earlier frozen-E5 dense and fusion archives both round to 0.565988 but differ in the last decimal places. Each matched its own reconstruction. Separate reductions of the new resamples differed in the half-width and eight endpoints by less than \(2.1\times10^{-17}\); all sign counts agreed.
+
+\section{Author-side reproduction}
+\label{sec:repeat}
+\paragraph{Inputs and ranking.} An independent DEV-only transformation of the pinned raw English MLDR files reproduced the prepared 200,000-document corpus and 200-query table byte for byte. It did not rebuild the mixed training population. CPU FP32 encoding matched the query records and 3,437 tokens but differed at all 153,600 coordinates from the saved outputs of the BF16 path. The smallest corresponding query cosine was 0.950739. We kept the original features for downstream checks.
+
+Seven additional searches on rebuilt indexes (K1 FP16, K2/K4/K8 FP32, chunk-max and both headless controls) reproduced every retained position and score: 1.4 million positions across profiles, not 1.4 million independent observations. This extends the two compact-profile checks. It does not test fresh encoder training.
+
+\paragraph{Re-encoding versus refitting.} We separately regenerated the two GTE training caches and the native MLDR query and document caches with BF16 forward passes. Metadata matched for all 4,631 shards, but 43,502 of 1,747,662 stored vectors differed. At the original step-1 weights, the recomputed top ten changed order for 16 K1 queries and 14 K2 queries relative to each profile's archive. All five K1 metrics matched per query. For K2, one nDCG@10 value and four reciprocal ranks changed. The new nDCG@10 scores were 0.535494 and 0.550690. This check varied the feature computation, not the fitted heads.
+
+We also refit the pooling heads on a GPU using the saved features and seed 17. All 12 MLDR nDCG@10 values matched through step 2,000. Initialization was ineligible. Step 1 again won, although the largest absolute selected-weight discrepancy was \(4.61\times 10^{-10}\). This repeats only the first stage of a 10,000-update schedule.
+
+We repeated the three legal-domain fits on CPU from saved features, using the same seeds and 10,000 updates per seed. All 153 evaluations after initialization matched, as did the 24 selected tensors and all 5,880,000 retained positions and scores. These refits are separate from applying unchanged MLDR heads to legal cases.
+
+\paragraph{Paired query checks.} For the three MLDR comparisons in the main paired table, we sorted the 200 query IDs and reused the same 50,000 index draws (PCG64 seed 20261215). Frequency-weighted sums reproduced the sampled means within \(10^{-14}\). We used linear interpolation for percentiles. Table~\ref{tab:delete} drops each query once without repeating selection.
+\begin{table}[ht]
+\caption{Range of mean differences in nDCG@10 after omitting one of the 200 English MLDR development queries.}
+\label{tab:delete}
+\centering
+\input{historical/delete}
+\end{table}
+
+\paragraph{Label sensitivity.} One MLDR query's supplied positive also appears among its negatives. We kept it positive, as in the native evaluation. Removing that query changes the archived and regenerated gaps to \(+0.013820\) and \(+0.015272\). Keeping all queries but adding one adverse positive to each of five different queries gives worst-case differences of \(-0.002192\) and \(-0.000747\). No judgments were collected.
+
+\paragraph{Refitting the future predictors.} We reran the flat and recursive models at seed 17 from archived TRAIN features, using four software threads on two CPU cores. Both reached the fixed 10,000 updates. The recursive run stopped after 2,266 completed updates and resumed from its authenticated step-2,000 checkpoint. Of 10,267 updates scheduled across attempts, 10,266 completed and 266 were rolled back. For the tree, all 35 final tensors and both prediction files matched exactly.
+
+The flat run matched recorded work, but gradient norms and prediction geometry first differed at update 2. Loss differed on 9,472 updates, starting at update 11. All 35 final tensors differed, with maximum absolute difference 0.0006451. The source of this numerical divergence is unresolved. Replaying the original checkpoints, in contrast, reproduced all four prediction archives byte for byte.
+
+All four nDCG@10 results matched after refitting. For the flat model, the top-1,000 order changed for 197 queries using the root and 194 using the head. Membership stayed fixed at depths 1, 10, 100 and 1,000. With the head, one query's first relevant rank moved from 21 to 22. Mean RR@100 changed from 0.2802443 to 0.2802335. Agreement on nDCG@10 therefore does not imply identical rankings.
+
+\paragraph{Paired uncertainty.} Repeating the pooling-minus-residual analysis on the two selected DEV records recovered 27 wins, 14 losses and 159 ties for pooling. The point estimate and interval below matched using 50,000 draws over 200 singleton groups. For E5 last layer minus frozen, a separate reconstruction from saved endpoint metrics and query axes reproduced the paired observation file byte for byte and the 50,000-draw interval exactly. The historical wrapper itself refused its storage cap. Neither check reran E5 inference or selection.
+
+\paragraph{Repeat timing.} Table~\ref{tab:timings} gives the second series on the original CPU and indexes. We used two threads on logical CPUs 0 and 1 of an i9-13980HX and batches of 65,536 vectors. One outer launcher failed after a successful K2 process. Its complete measurement was retained once. On CPU 31 the repeated lexical medians were 38.951, 3.578 and 3.542 ms per query for stock, ordered and membership-only selection, respectively, using the original grouping. Both series vary across runs.
+
+\begin{table}[t]
+\caption{Repeated dense search, ms/query. Each row pairs two processes with 10 warmups and 190 timed queries each. The main storage table uses these repeats. In the first series K1 medians ranged from 168 to 179 ms and K2 from 719 to 730 ms; an interrupted K2 process supplied no result.}
+\label{tab:timings}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{K1 FP32} & \multicolumn{2}{c}{K2 FP16} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Repeat & p50 & p95 & p50 & p95 \\
+\midrule
+1 & 177.77 & 180.03 & 745.63 & 762.20 \\
+2 & 172.60 & 174.20 & 730.91 & 757.57 \\
+3 & 180.55 & 186.89 & 710.75 & 731.84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fixed MLDR heads on legal queries}
+\label{sec:transfer}
+We used the previously exposed 1,960-query selection subset, not the full 2,186-query development set. The 22,191,359 eligible query--document pairs retained all 27,050 positive judgments. The scorer compares each projected query with the stored states by cosine, takes the per-document maximum and retains the first 1,000 eligible documents. A second implementation reconstructed eligibility and sorted the full eligible axis from saved states and projected queries. It matched all 3,920,000 retained positions and scores and 19,600 per-query metric values.
+
+\begin{table}[ht]
+\caption{ECtHR-PCR development queries with no legal refitting. Counts and bytes refer to these two indexes, not the legal-trained systems.}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measure & K1 FP32 & K2 FP16 \\
+\midrule
+nDCG@10 & 0.142305 & 0.138132 \\
+RR@100 & 0.292324 & 0.284444 \\
+Recall@10 & 0.106752 & 0.105157 \\
+Recall@100 & 0.275334 & 0.275699 \\
+Recall@1,000 & 0.566603 & 0.572491 \\
+Stored vectors & 15,729 & 31,420 \\
+Coordinate bytes & 48,319,488 & 48,261,120 \\
+Total index bytes & 50,352,230 & 50,293,943 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The family bootstrap uses 1,865 draws per replicate (PCG64 seed 20261127, 50,000 replicates). A second calculation using family multiplicities reproduced both endpoints within \(10^{-12}\). These checks share the source observations; they do not establish independence across families.
+
+\subsection{Reproducing the in-memory timing boundary}
+We used one logical CPU on an Intel Core i9-13980HX with a single BLAS thread. Both profiles used the same projected queries and the same random document permutation. For each profile we averaged its unit states per document and normalized the result. We initialized 256 centers from the first 256 shuffled documents, ran six spherical Lloyd iterations on the first 16,384 and assigned all 200,000 documents by maximum cosine. Lists preserve the randomized order of documents. The search scans lists by decreasing query--center score, truncating the last list at the prescribed document count. Document scores use all stored states, not the routing mean. The timed region includes routing, scoring, tie breaking and top-ten row selection.
+
+We used PCG64 seed 20261215 and a random permutation of the 200 queries. Three warmups per search mode and profile came from the calibration group. We calibrated K2 at 1,500 to 6,500 documents in steps of 500 and 8,000 to 26,000 in steps of 1,000. For each fixed K1 count, we minimized the absolute median time difference on the first 40 queries. We randomized execution order within query. The 160 remaining queries give one timing each per configuration. Queries per second is the reciprocal of mean search time, not the reciprocal of median time. Array sizes count normalized FP32 vectors, document and tie maps, centers and list offsets, not the whole process. The joint process peaked at 3,186,820 KiB with both profiles and construction workspace. Other hardware, batching and implementations that retain FP16 in memory can yield different trade-offs.
+
+\paragraph{Access.} We supply rank counts and code to build the tables and figures. The CPU examples use invented data and short training runs. The storage example counts array bytes, not full index bytes or latency. A full rerun requires authorized data and case access, encoder snapshots, model states and execution settings. Some original commands are incomplete. These checks are not an independent replication.
+
+

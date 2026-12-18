@@ -1,0 +1,223 @@
+\clearpage
+\section{What does choosing the better segment add?}
+\label{sec:readout}
+
+We change only the scoring rule on fixed K2 states, queries, candidates and judgments. This check is post hoc: we knew the K1 and K2 scores and had used means for English shortlists. Here each rule ranks the full eligible set without refitting or reranking.
+
+\paragraph{Three scores from two states.}
+For unit query \(q\) and unit segment directions \(a,b\), set \(m=(a+b)/2\) and \(h=(a-b)/2\). The mean, cosine with the mean direction and maximum are
+\[
+ M=q^\top m,\qquad U=\frac{M}{\lVert m\rVert},\qquad
+ X=M+|q^\top h|.
+\]
+Set \(U=0\) for exact cancellation. For one state, set \(b=a\); all rules agree. The K1 root \(R\) instead pools before applying the head.
+
+The maximum adds half the absolute score difference. Since \(\lVert m\rVert^2+\lVert h\rVert^2=1\), this increment is at most \(\sqrt{1-\lVert m\rVert^2}\). It vanishes for identical directions and need not favor relevant documents or locate the answer.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Fixed-state DEV scores. Each reader's nDCG@10 and Recall@1,000 appear once. Gap (first minus second) sums gain changes for positives in both top tens (shared) and entries less exits (turnover), before rounding. Counts are wins, losses and ties by query. Overlap counts common documents in 2,000 MLDR or 19,600 legal slots.}
+\label{tab:readout}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{readout/readout.tex}}
+\end{table*}
+
+\paragraph{Which documents account for the difference?}
+Most of the MLDR gain from \(X\) over \(M\) comes from reordering shared positives. On legal cases \(X\) loses on both terms. Entries add \(0.019683\) nDCG@10, but exits cost \(0.027487\). At depth 1,000, \(M\) also retrieves a larger fraction of cited decisions than \(X\) or \(R\).
+
+\paragraph{A single-vector interpretation.}
+One inner product with \(m\) gives \(M\) in exact arithmetic. Normalizing \(m\) gives \(U\) instead, losing \(0.008745\) on MLDR and \(0.009839\) on legal cases. These estimates use the stored pair. Section~\ref{sec:packed} tests an actual one-row file.
+
+\paragraph{Precision and ranking.}
+We computed FP32 cosines from stored FP16 states and averaged those scores in FP64 for \(M\). For \(U\) we averaged and normalized unit directions in FP64 and promoted the same FP32 unit query. Singletons reuse the FP32 cosine. After exclusions and strict legal chronology we sorted by decreasing score, then decreasing document ID.
+
+\paragraph{Numerical checks.}
+The first pass stopped: one CPU thread instead of two for English projection changed 19 of 153,600 coordinates and one of 400,000 scores (by \(2^{-24}\)), but no positive score or rank. Restoring two threads recovered every score. Two implementations agreed on 8,640,000 ranks and all 4,320,000 archived FP32 scores. Across 40,000,000 eligible MLDR pairs and 22,191,359 legal pairs, neither corpus had exact cancellation. Errors in \(X=M+|q^\top h|\) (using half the score difference) and \(M=\lVert m\rVert U\) were below \(4.14\times10^{-7}\) and \(5.33\times10^{-7}\) by task, respectively.
+
+\paragraph{One band per task.}
+We resampled 200 queries or 1,865 whole families 50,000 times with replacement (sorted keys, PCG64 seed 20261217 per task). Each draw gives five query means, counting repeats. We took the largest absolute deviation from the five observed means per draw. Its linearly interpolated 95th percentile gives half-widths \(0.019319\) and \(0.004621\), respectively. These bands omit earlier choices, other seeds and dependence through shared citations.
+
+\clearpage
+\section{Can we discard the segments before search?}
+\label{sec:packed}
+
+Yes for the mean, but not in general for the maximum. For unit segment directions \(a,b\), store \(m=(a+b)/2\). Its length retains information: \(\lVert m\rVert^2=(1+a^\top b)/2\). Cosine search would divide out that length and, for opposite segments, encounter a zero vector.
+
+\paragraph{What one inner product can preserve.}
+In exact arithmetic the mean also minimizes the worst absolute error in approximating the maximum over all unit queries. For a fixed document vector \(c\), the error is bounded by the larger of \(\lVert a-c\rVert\) and \(\lVert b-c\rVert\): subtract \(q^\top c\) from both segment scores and apply Cauchy--Schwarz. A query pointing along a longest nonzero difference attains the bound. By the triangle inequality the bound is at least \(\lVert a-b\rVert/2\), and \(c=m\) attains it. Thus exact recovery for every query requires identical directions. This is a score guarantee, not a ranking guarantee: the maximum can add anywhere from zero to \(\lVert a-b\rVert/2\) to the mean, depending on the query and document.
+
+\begin{table*}[!htbp]
+\centering
+\caption{One-row DEV search. P averages the segment directions; B stores the unit root. Suffixes give stored precision. R and M are the original root and mean scores from Table~\ref{tab:readout}. We show the first reader's nDCG@10 and Recall@1,000 once, then its nDCG@10 difference from the second reader, simultaneous 95\% band and query wins/losses/ties. Same counts identical ordered lists at each depth. Moved counts judged query--document pairs that changed rank in the first 1,000, with a miss assigned rank 1,001.}
+\label{tab:packed}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{packed/packed.tex}}
+\end{table*}
+
+\paragraph{Construction.}
+We knew the results in Section~\ref{sec:readout} before fixing these six comparisons. We used the same queries, labels, exclusions, dates, tie rule and candidate sets. For P, normalize each stored FP16 segment in FP64, then take the unweighted mean without normalizing again. A singleton keeps its unit direction. Exact opposites map to zero. For B, normalize the stored FP32 root in FP64. Cast each result directly to its file precision. Matching output formats does not match the two input precisions or the work of constructing the vectors.
+
+\paragraph{What a search needs.}
+We reopened each file, promoting FP16 to FP32 once. A unit FP32 query scores a document by one inner product with its 768 coordinates. Only the chosen matrix, row identities and eligibility information are needed, not the original segments. We evaluated all six rules for the comparison.
+
+Each FP32 file holds 614,400,000 coordinate bytes for MLDR or 48,319,488 for legal cases. FP16 halves these counts. Each file adds a 128-byte header. The resident coordinates after promotion take the FP32 size in either case. These are array sizes, not total index sizes. They exclude identifiers, filters and search buffers. This file comparison was untimed. Section~\ref{sec:resident} measures a separate English search experiment.
+
+\paragraph{What precision changes.}
+P32 and M agree on nDCG@10 for all 2,160 queries. Their largest absolute score difference was below \(10^{-6}\) on each task. Yet they gave the same ordered top 1,000 for only 68 of 200 queries and 210 of 1,960 cases. One legal top ten changed order without changing membership.
+
+Rounding P to FP16 changed 34 English and 795 legal top-ten orders, but membership changed for only 5 and 161, respectively. On legal cases, 59 gains and 57 losses nearly cancel in the mean. FP16 changed 544 nonzero P coordinates to zero on MLDR and 17 on legal cases (127 and 11 for B). No whole row vanished or cancelled. The largest score change from rounding either profile was below \(0.00025\).
+
+\paragraph{Checks and uncertainty.}
+A second implementation recovered all 662,719,488 stored coordinates and all 12,960,000 returned positions. It also checked the original R and M orders, eligibility, positive labels, gains and bands. We drew 50,000 paired resamples per task as in Section~\ref{sec:readout}, now over six gaps with groups indexed by first appearance. We reset the same seed per task. These bands describe this comparison only. They do not account for choosing to study the mean, repeated use of DEV or dependence between legal families.
+
+\section{How much time does choosing a segment cost?}
+\label{sec:resident}
+On English MLDR DEV, the stored mean used the same document array size as the root and took almost the same time. It used about 59\% of the search time of either maximum (Table~\ref{tab:resident}). In exchange, it gave up \(0.006472\) nDCG@10 relative to the maximum. We chose to time these rules after seeing their retrieval scores.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Exact CPU search over 200,000 documents. nDCG is at 10 and recall at 1,000. Median (ms) takes each query's median over passes, then the median over queries. Pass p50 and p95 give the ranges of the four within-pass percentiles (ms, linear interpolation). Ratio is the median over queries of the first rule's four-pass median divided by the second's. The last four columns below the divider give median paired ratios within each pass.}
+\label{tab:resident}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{resident/resident.tex}}
+\end{table*}
+
+\paragraph{Four ways to search.}
+B and P use the FP32 unit root and unnormalized mean from Table~\ref{tab:packed}. Each scores one row by inner product. X expands the two FP16 segments to FP32 before search and divides their dot products by stored norms before taking the maximum. H instead normalizes each segment in FP64, stores its direction in FP32 and takes the larger inner product. The byte counts include segment offsets for X and H and norms for X. They exclude shared row identities, query arrays and working space. They are neither total memory nor on-disk index sizes.
+
+\paragraph{Where the clock starts and stops.}
+For each of 200 queries we supplied a normalized FP32 vector and the same eligible rows to each rule. We timed scoring, reduction where needed, finite checks, sorting the full list by descending score then descending string identifier, and returning 1,000 row positions. We excluded setup, encoding, query normalization, eligibility, evaluation and logging. We used one OpenBLAS thread on a shared Core i9-13980HX (Linux, Python 3.12.14, NumPy 2.2.6), at low priority on logical CPUs 30 and 31. The monotonic clock reported 1\,ns resolution. The four sweeps incurred 0 major faults and 25, 28, 27 and 31 minor faults. These measurements do not cover concurrent requests, serving overhead or the legal task.
+
+\paragraph{Order and replication.}
+Each of four fresh processes shuffled the queries with PCG64 (seeds 2026121700 through 2026121703). We warmed all rules on the first 12 queries, then timed all 200. For zero-based original query \(i\) and pass \(j\), row \((i+j)\bmod 4\) of BPHX, PXBH, XHPB, HBXP set the order. Each rule occupied each position once per query. We retained all 3,200 times, excluding 192 warmups. The four passes repeat the same queries. Their ranges are not confidence intervals. The paired P/B ratio was 0.999990 before rounding to four places; this is not an equivalence test.
+
+\paragraph{Numerical and recording checks.}
+H and X agreed on every ordered top ten, hence also membership and nDCG@10, but on only 53 of 200 ordered top 1,000 lists. The largest absolute score difference over 40 million pairs was \(7.16\times10^{-7}\) or less. A second implementation checked all 800,000 returned positions and the timing summaries.
+
+The first process wrote both timing files, then its log reader rejected an array (exit status 1). We stopped, checked all 800 times against both files and independently rebuilt the rankings without a timer. No search was retimed. We reconstructed the missing host record from the command, same-boot system log and matching environments before and after the sweep. The evidence guide describes the review and the amended inclusion rule.
+
+\section{Search operating points and practical comparisons}
+\label{sec:practical}
+Table~\ref{tab:latency} uses a different search implementation and 160 evaluation queries. Compare rows within that table, not with Table~\ref{tab:resident}. Even at almost equal median times, the routed searches differ in overlap with exact search. The exact rows do not match time.
+
+\begin{table}[!htbp]
+\centering
+\caption{Resident CPU search, one projected query at a time. We reserve 40 of the 200 DEV queries to calibrate latency without using relevance scores. The other 160 supply all entries below, including the exact rows. Overlap is the mean fraction of the profile's exact top ten recovered. Rates exclude query encoding, index construction, transport and concurrency.}
+\label{tab:latency}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Search & Profile & Documents scored & p50 (ms) & p95 (ms) & Queries/s & Overlap & nDCG@10 \\
+\midrule
+Narrow & K1 & 6,000 & 2.11 & 2.19 & 474.4 & 0.861 & 0.481170 \\
+       & K2 & 3,000 & 2.09 & 2.20 & 479.8 & 0.764 & 0.448979 \\
+\addlinespace
+Wide & K1 & 24,000 & 7.92 & 8.15 & 128.4 & 0.962 & 0.539741 \\
+     & K2 & 12,000 & 7.85 & 8.10 & 130.5 & 0.931 & 0.544120 \\
+\addlinespace
+Exact & K1 & 200,000 & 62.97 & 63.80 & 15.9 & 1.000 & 0.546215 \\
+      & K2 & 200,000 & 125.83 & 127.19 & 8.0 & 1.000 & 0.563366 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Starting points for a local comparison under each constraint.}
+\label{tab:guide}
+\begin{tabular}{@{}p{.225\linewidth}p{.325\linewidth}p{.38\linewidth}@{}}
+\toprule
+Binding constraint & Start with & Check before changing \\
+\midrule
+One vector per document & Weighted pooling and the mean of segment directions & Compare with initialization. Use inner product for the mean, not cosine. \\
+\addlinespace
+Coordinate bytes on disk & One FP32 root or two FP16 segments & Count metadata, resident bytes and work per score. Recheck on the target corpus. \\
+\addlinespace
+Time per query & Calibrate search depth without labels & On other queries, measure tail latency, ranking quality and which hits routing discards. \\
+\addlinespace
+Flexible index size & BM25 and maximum over all leaves & Compare the full indexes and end-to-end times before adopting compression. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These comparisons do not account for query throughput under load or update costs. A shortlist can improve a weaker first-stage ranking without outperforming a full search by the second scorer. The direct full-catalog comparison belongs in the same evaluation whenever it is feasible.
+
+\section{Can a document outside both top tens change the winner?}
+\label{sec:label-scope}
+
+Yes, even if every retrieved hit has been judged. Suppose the only positive for one query ranks first under \(X\) and second under \(R\). Write \(w_r=1/\log_2(1+r)\). The gap is \(1-w_2\). For another query only \(R\) finds the positive in the top ten, at rank eight. The mean gap is
+\[
+  \tfrac12(1-w_2-w_8) \simeq +0.027.
+\]
+Now add a positive below both top tens for the first query. Neither list gains a hit. Only the ideal score changes, giving
+\[
+  \tfrac12\big[(1-w_2)/(1+w_2)-w_8\big] \simeq -0.045.
+\]
+Rescaling cannot reverse a single query's sign, but it can change which queries determine the mean.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Sensitivity of mean nDCG@10 differences at fixed ranks. Original is the first reader minus the second. Unjudged counts eligible pairs in the union of their top tens. Top and All give the fewest additions that erase the lead, within that union or anywhere eligible. Top1 and All1 allow at most one addition per query. We stop at 200. The last columns give extrema under All at budgets of 2 and 10 pairs on MLDR, 20 and 98 on ECtHR-PCR (1\% and 5\% of the number of queries, rounded up). The endpoints need not use the same assignments.}
+\label{tab:label-scope}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{label_scope/label_scope.tex}}
+\end{table*}
+
+\paragraph{Which judgments may change?}
+Table~\ref{tab:label-budget} restricts changes to the union. Here we also allow additions anywhere in the eligible corpus, keeping the four rankings from Section~\ref{sec:readout} fixed. We knew their scores before planning this comparison. We keep all positives and explicit negatives, counting the one conflicting English pair as positive. We never add a self-match, an excluded document or, in the legal task, a decision from the same or a later date. A shared document counts once per query and changes both scores. For ECtHR-PCR, an addition broadens the target beyond recorded citations. It does not establish a missing citation or legal relevance.
+
+\paragraph{Attainable bounds.}
+For a query with \(p\) known positives, let \(d\) be the difference in discounted gains before normalization. Each available document contributes its first rank discount minus its second, using zero beyond rank ten. Sort these differences as \(a_1\leq\cdots\leq a_t\). The smallest normalized gap for exactly \(j\) additions is
+\[
+  L(j)=\frac{d+\sum_{i=1}^{j}a_i}
+              {\sum_{r=1}^{\min(10,p+j)} w_r}.
+\]
+The largest uses the \(j\) largest differences. A document outside both lists contributes zero above the line. Under an \emph{at most} budget we never need more than ten additions per query: the denominator then stops growing and at most ten differences have either strict sign.
+
+For each query in turn and each budget \(k\), minimize the previous sum at \(k-j\) plus \(L(j)\) for \(0\leq j\leq\min(k,t,10)\). Start at zero for every budget. Maximize analogously, or restrict \(j\) to zero or one. Divide by the number of queries, not families. The first budget permitting a tie or reversal uses a tolerance of \(10^{-12}\) on the sum. The bounds describe possible assignments, not their probabilities or sampling uncertainty.
+
+\paragraph{How many pairs could change the ordering?}
+On MLDR, each of 200 queries has just one known positive. Of 40,000,000 eligible pairs, 1,399 more are explicit negatives, leaving 39,998,401 unjudged. Three additions suffice to erase the mean's lead over the root (\(M-R\)). Three also suffice to erase the maximum's lead over the mean (\(X-M\)), but not necessarily the same three. The direct comparison \(X-R\) needs five, not the sum of the two minima.
+
+On ECtHR-PCR, 1,960 cases in 1,865 families have 27,050 citations among 22,191,359 eligible pairs and no explicit negatives. With 20 additions, the mean still beats both the root and the maximum under every allowed assignment. Yet the maximum can already overtake the root. Erasing the mean's advantages takes at least 42 and 57 additions, respectively. All ten comparisons across the two tasks admit a tie or reversal by the larger budget in Table~\ref{tab:label-scope}.
+
+\paragraph{Does the choice of pool matter?}
+Despite the counterexample, widening the pool from the top tens to all eligible documents changed neither endpoint at any budget from 0 to 200. The union already attained both extremes. Requiring distinct queries also left every first crossing unchanged: an assignment on distinct queries sufficed at each minimum. This restriction did narrow some bounds at larger budgets. Each row, budget and endpoint permits its own assignment.
+
+We recovered all 8,640,000 top-1,000 positions for the four rules and both tasks, along with eligibility, hits and the earlier English \(X-R\) bounds. A second implementation on the same inputs agreed on all 40 thresholds and all 16,080 endpoints to within \(10^{-12}\). The aggregate replay checks the curves and table. It cannot verify the underlying rankings or supply missing judgments.
+
+\section{Do we need the fitted heads to see the same pattern?}
+\label{sec:unfitted}
+
+The mean again beat the root on both development panels. Choosing the better segment at query time helped on English MLDR but hurt on citation retrieval (Table~\ref{tab:unfitted}). Neither English difference excludes zero. On the legal panel, the mean led the maximum on 652 cases and trailed on 420, despite the maximum giving every document at least its mean cosine in exact arithmetic. A document can gain score and lose rank.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Pretrained GTE without retrieval heads. Plain: 200 MLDR queries. Dated: 1,960 ECtHR-PCR cases. Each row gives the first reader's query-mean nDCG@10 and Recall@1,000. Gaps, joint 95\% bands and wins/losses/ties compare unrounded nDCG@10 with the second reader. Same 10 and Same set count queries with identical top tens in order or ignoring order. Overlap sums shared documents across queries, out of 2,000 or 19,600 slots.}
+\label{tab:unfitted}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{unfitted/unfitted.tex}}
+\end{table*}
+
+\paragraph{What changed.}
+The one-row comparison in Section~\ref{sec:packed} used query and document projections after one retrieval update. Here we used the original English indexes without those projections and rebuilt the legal vectors from cached GTE outputs. We kept source order and did not encode the study text again. We knew the fitted results and the English root and maximum controls before choosing this test. Comparing the pipelines neither isolates the effect of training nor establishes equivalence.
+
+\paragraph{What stayed fixed.}
+We ranked 200,000 English documents per query (40,000,000 pairs), with one known positive each. For the previously used ECtHR-PCR v2 DEV subset, 1,865 families supplied 1,960 queries and 27,050 citations. Of 15,729 decisions, only strictly earlier ones were eligible, after removing self, source and explicit exclusions (22,191,359 pairs). We applied these masks before ranking and broke exact ties by decreasing string ID. Unjudged documents may be relevant. The legal target is recorded citation, not general relevance.
+
+\paragraph{Three readers.}
+We weighted consecutive blocks by content tokens and kept blocks intact at the cut nearest half the weight, taking the earlier cut on ties. B stores the unit direction of the FP32 root. P stores the mean of the unit directions of the FP16 segments. We normalized in FP64 and cast each output to FP32. We did not normalize the mean: a singleton keeps its direction and opposite directions give zero. No pair cancelled. B and P each use one FP32 inner product. X takes the largest FP32 segment cosine, dividing by the stored row's length at search time.
+
+English documents have 400,000 segment rows in total. The legal catalog has 31,420, including 38 singletons. Each English rule uses 614,400,000 coordinate bytes. B and P each use 48,319,488 on the legal task; X uses 48,261,120. These counts omit metadata and working space. We did not time these searches.
+
+\paragraph{Why equal metrics do not imply equal ranks.}
+We first reproduced the original English calculation: all 400,000 top-1,000 positions and FP32 scores for root cosine and maximum, all 400 positive scores and 2,000 metric values (error below \(10^{-12}\)). The reader's NumPy weighted sums with integer counts, rather than the historical FP32 tensor sums, changed 191 of 200 query vectors, 188 after FP32 search normalization.
+
+We then compared each rule with its archived counterpart. We counted changed ranks by comparing the documents at each position. To count changed FP32 scores, we compared the \emph{same} 200,000 archived hits per rule, even when they moved. No top ten changed order in these arithmetic checks.
+\begin{itemize}
+\item Keeping root cosine but changing the query calculation changed 104 positions on 46 queries and 49,260 scores.
+\item Using B instead of the archived root cosine changed 198 positions on 77 queries and 104,213 scores.
+\item Using X instead of the archived maximum changed 98 positions on 43 queries and 48,793 scores.
+\end{itemize}
+
+\paragraph{Checks and uncertainty.}
+A second calculation matched all 6,480,000 new top-1,000 positions and score words and 81,750 positive scores. The 12,960 metric cells and paired summaries agreed within \(10^{-12}\). We reset PCG64 seed 20261217 per panel and drew 50,000 paired samples of 200 queries or 1,865 whole families with replacement, indexed by first appearance. We counted repeated cases and divided by the number of cases drawn. The linearly interpolated 95th percentile of the larger absolute deviation from the two observed gaps gives a common half-width per panel. These bands do not account for earlier choices, repeated use of DEV or dependence through shared precedents.

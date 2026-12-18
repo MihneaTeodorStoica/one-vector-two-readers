@@ -1,0 +1,407 @@
+\documentclass[smallcondensed]{svjour3}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Mihnea-Teodor Stoica},
+  pdftitle={One Vector, Two Readers: Predictive Fit and Retrieval Utility in Long Documents}}
+\newcommand{\doi}[1]{\url{https://doi.org/#1}}
+\journalname{Journal of Intelligent Information Systems}
+\title{One Vector, Two Readers: Predictive Fit and Retrieval Utility in Long Documents}
+\titlerunning{One Vector, Two Readers}
+\author{Mihnea-Teodor Stoica}
+\institute{Mihnea-Teodor Stoica (corresponding author)\\
+  Independent researcher, Bucharest, Romania\\
+  \email{\href{mailto:stoicamihnea2009@gmail.com}{stoicamihnea2009@gmail.com}}\\
+  ORCID: \href{https://orcid.org/0009-0005-2173-6580}{0009-0005-2173-6580}}
+\date{}
+\begin{document}
+\maketitle
+\emergencystretch=1em
+\begin{abstract}
+A search engine must decide what to compress before it sees a query and what to select at search time. We test whether predicting missing chunks improves retrieval, whether a different scoring rule changes which encoder ranks better, and whether splitting a document justifies retaining two vectors. On 350 long documents, two decoders with nearly identical prediction losses matched hidden chunks to their positions in 60\% and 85\% of pair comparisons. Copying the nearest visible chunk scored 91\%. On 200 English questions against 200,000 documents, masked pretraining trailed a fresh start in normalized discounted cumulative gain at rank ten (0.266 versus 0.311). Reranking the top thousand reversed the ordering on English questions but not on 1,960 legal cases. In a separate index experiment, we compared a whole-document vector, the mean of two segment scores and their maximum. On legal cases, averaging improved the metric by 0.0108 over the whole document, but choosing the better segment cost 0.0150 relative to averaging. On English questions the maximum led the mean by 0.0065, with a simultaneous interval spanning zero. One stored vector reproduced the mean reader's metric for every query, though some ranks changed. These exploratory results use development data and one training seed for the main comparison.
+\keywords{Information retrieval \and Long documents \and Document embeddings \and Masked prediction \and Vector indexing}
+\end{abstract}
+
+\section{Introduction}
+A long document may contain the answer to a query in just one paragraph. A system that stores one vector per document must combine that paragraph with the rest of the text before it knows the query. Predicting missing chunks offers a way to train this compression without relevance labels. But the prediction decoder and the search query are two different readers of the resulting vector.
+
+Suppose two paragraphs are missing from a legal opinion. A decoder might predict two plausible passages about the correct law but put them in the wrong order. Another might get the order right yet miss part of the subject matter. The two errors can cancel in the mean loss. Neither decoder has to distinguish this opinion from another on the same law, as a search engine must.
+
+We call the function that interprets a representation its \emph{reader}. A decoder reads a document vector to predict a hidden chunk. A retrieval system reads it to order documents for a query. Our contribution is a set of paired comparisons that separate what the encoder stores from what a particular reader can recover. We ask three questions.
+
+\noindent\textbf{RQ1. Does masked prediction transfer to retrieval?}
+We permute hidden targets while keeping predictions fixed. We then compare pretrained and fresh document encoders under matched retrieval training (Section~\ref{sec:rq1}).
+
+\noindent\textbf{RQ2. Can the reader reverse an encoder comparison?}
+We rerank two candidate lists with the same scorer. Separately, we hold the document vectors fixed and vary the linear map used to score them (Section~\ref{sec:rq2}).
+
+\noindent\textbf{RQ3. When is a second stored vector useful?}
+We compare a whole-document vector with the mean of two segment directions, then replace the mean score with the maximum on those same segments (Section~\ref{sec:rq3}). The intermediate score matters: a direct comparison of one vector with two can hide a gain from segment pooling behind a larger loss from query-time selection.
+
+Table~\ref{tab:decision} summarizes the prediction and transfer tests. We distinguish training (TRAIN) from development (DEV) data. For the English subset of the Multilingual Long-Document Retrieval benchmark (MLDR), we report normalized discounted cumulative gain at rank ten (nDCG@10). Online Resource~1 provides the training records, paired comparisons, and checks on judgment coverage and search cost.
+
+\begin{table}[tbp]
+\caption{Five tests of the document vector (root). Lower distance and higher pair scores and nDCG@10 are better. Both retrieval comparisons use seed 17 and the same 200 English MLDR development queries and 200,000 candidates}
+\label{tab:decision}
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{.22\linewidth}p{.34\linewidth}p{.39\linewidth}@{}}
+\toprule
+Question & Control and unit & Observation \\
+\midrule
+Does the decoder use the root? & Hold the decoder fixed and replace the root with zero, a shuffled root or an unrelated root. & The correct root gives lower mean distance than each substitute in all five TRAIN strata (16 anchors per stratum). \\
+\addlinespace
+Is this a good predictor? & Predict the same hidden embeddings in windows from 200 judged DEV documents. & A weighted mean of visible chunks beats the trained decoder on all 200 documents. Mean distances are 0.153 and 0.237. \\
+\addlinespace
+Can it locate missing chunks? & Compare original and swapped pairs at width 64 in 350 long documents. Ties earn half credit. & Root and position: 0.598. Contextual states at hidden positions: 0.853. Nearest visible chunk: 0.911. \\
+\addlinespace
+Which frozen root ranks better? & Fit linear maps to the same 38,614 TRAIN queries before retrieval training. & Pretrained minus fresh: \(-0.487\) nDCG@10 with an orthogonal map, \(+0.139\) with ridge. Pooling beats both. \\
+\addlinespace
+Does pretraining help after retrieval training? & Transfer the composer versus train a fresh END composer; 10,000 retrieval updates each. & 0.265720 at step 9,000 versus 0.311138 at 10,000. Transfer trails by 0.045418 nDCG@10. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/readers.pdf}
+\caption{Two readers of a document vector. The prediction decoder sees the root and a position, not the target chunk. Only the composer transfers. Retrieval uses unmasked documents and introduces the query at scoring time}
+\label{fig:readers}
+\end{figure*}
+
+\section{Related Work}
+\subsection{What can the decoder see?}
+RetroMAE~\cite{retromae} reconstructs tokens from a sentence embedding and masked context. SimLM~\cite{simlm} uses a passage vector and text with sampled replacements. On MS MARCO, SimLM reports a lower mean reciprocal rank at ten when its decoder replace rate is 100\% than at 50\%, with the encoder rate fixed at 30\%~\cite{simlm}. The reported replace rate is the share of tokens masked for the generator, not the share necessarily changed in the generated input. We test a different restriction: predicting continuous chunk embeddings from a document vector and position alone. Our negative transfer result does not apply to token reconstruction in general.
+
+REIGN trains a Transformer over cached embeddings from a frozen text encoder and evaluates contrastive losses and negative pools~\cite{reign}. We also use frozen chunks, but vary what the decoder reads before relevance training.
+
+NextLevelBERT predicts masked chunk embeddings from contextual positions with pretrained upper weights and mixed corruption~\cite{nextlevelbert}. SMITH combines word and block masking for Siamese matching~\cite{smith}. Chunk--context entailment learns semantic membership for document classification~\cite{cpe}. Our main decoder sees only the document vector and a position. A matched control instead reads the contextual state at each hidden position. Neither is a reproduction of these other systems on MLDR.
+
+\subsection{Segmenting, scoring and storing long documents}
+Chunking changes both what each segment contains and what can be stored. MC-indexing indexes text, keyword and summary views~\cite{mcindex}; Zhou et al.~\cite{chunkstrategies} evaluate chunking strategies across retrieval settings and find task-dependent trade-offs. DICE (Lyu et al., \href{https://arxiv.org/abs/2606.18781v1}{arXiv:2606.18781v1}) varies chunk size and pooling with a fixed query encoder. Its norm-based selection cannot distinguish our unit-length chunk vectors. SATPool instead pools contextual token states~\cite{satpool}.
+
+Maximum- and sum-based passage-score aggregation predate this study. Zhang et al.~\cite{passageaggregation} compare aggregation rules for pretrained-transformer retrieval. Other work bounds passage storage with a fixed number of vectors~\cite{constantspace} or approximates a multi-vector score with a fixed-dimensional encoding~\cite{muvera}. We instead use one frozen query vector and identical unit segment states to separate three choices: the whole-document root, the mean of segment inner products, and their maximum. The segment mean is exactly one inner product with one unnormalized stored mean vector. This matched decomposition isolates the value of splitting and of query-time segment selection; it does not claim that passage-score aggregation itself is new.
+
+M3-Embedding supports dense, sparse and multi-vector search~\cite{mldr}. MacAvaney et al.~\cite{constantspace} bound passage storage with a fixed number of vectors. MUVERA approximates multi-vector similarity with a fixed-dimensional inner product~\cite{muvera}. FLINT (Handa et al., \href{https://arxiv.org/abs/2610.27273}{arXiv:2610.27273}) learns fixed state counts for queries and documents. We do not approximate the maximum or learn a multi-vector encoding. We ask what ranking changes when a fixed set of segment vectors is scored by its mean rather than its maximum, and whether retaining a second segment vector is worthwhile.
+
+\subsection{What does a successful reader establish?}
+A fitted reader can learn part of the task itself. Hewitt and Liang~\cite{probecontrols} use randomized word-type labels to test this possibility. Ravichander et al.~\cite{proberelevance} show that a probe can recover a linguistic property even when it is not needed for inference. We separate two questions in retrieval. Substituting a root tests whether the existing decoder uses it. Fitting a new map tests which rankings a different reader can recover. Success on one question need not imply success on the other.
+
+The judgments also determine which differences we can observe. Maximized effectiveness difference asks how far two rankings can diverge under assignments of relevance~\cite{med}. We ask a narrower question: keeping supplied judgments fixed, how few additional positive pairs could erase an observed lead?
+
+\section{Data and Evaluation}
+\paragraph{Training data.} The frozen retrieval sweep uses FiQA, English MLDR and NarrativeQA~\cite{fiqa,mldr,narrativeqa}. Both transfer and fresh retrieval training also use MS MARCO QA v2.1 and Natural Questions examples~\cite{msmarco,nq}. Training streams match within the stated comparisons, not across model families.
+
+\paragraph{Retrieval tasks.} We evaluate all 200 English MLDR development queries against 200,000 documents~\cite{mldr}. Each question has one judged positive. GPT-3.5 generated the questions from sampled paragraphs; they are not search logs. For European Court of Human Rights prior case retrieval (ECtHR-PCR), we evaluate 1,960 development cases in 1,865 families against 15,729 decisions~\cite{ecthr} (Court source: \textcopyright{} ECHR-CEDH). This is a previously used subset, not the full official split. We allow only earlier decisions and apply exclusions before ranking. Citations are not exhaustive judgments of legal relevance.
+
+\paragraph{Metric.} We average nDCG@10 over queries~\cite{ndcg}. Exact ranking applies eligibility before truncation and breaks exact ties by descending document ID. All comparisons are exploratory: we used development data for both selection and analysis.
+
+\section{Methods}
+\label{sec:methods}
+\subsection{From chunks to a document vector}
+We call the vector for a chunk a \emph{leaf} and the final document vector the \emph{root}. Figure~\ref{fig:readers} shows how the prediction and retrieval tasks read the same type of root.
+\paragraph{Retrieval interface.} Weighted pooling sums unit leaves by content count and normalizes the sum. A zero sum stays zero. GTE-ModernBERT-base (GTE) uses blocks of at most 510 content tokens plus classification and separator tokens. Each leaf is the unit vector of the classification token~\cite{gte}. E5-large-v2 mean pools native blocks with query and passage prefixes~\cite{e5_large_v2}. Native scoring covers all document leaves, even when live encoder fitting caps inputs. Distinct residual heads may transform the document root and query vector before dot-product ranking. The one-vector index is query independent and has no leaf bypass.
+
+\paragraph{Composition and supervision.} In the main comparison a Transformer reads the leaves and a final summary token (END). We normalize the projected END state directly, without adding the weighted mean. A separate eight-arm sweep tests pooling and residual composers~\cite{transformer,modernbert}. Its flat variant adds a learned END correction to the weighted mean before normalization. Its tree shares a node over consecutive groups of four and passes only normalized directions and summed counts. Intermediate normalization loses magnitude, so a tree with zero correction need not equal flat pooling. All eight arms fit separate \(768\!\to\!128\!\to\!768\) residual heads with zero-initialized output projections.
+
+The loss subtracts the log-sum-exp of positive scores from that of allowed scores. Both seed-17 END runs use 32 queries and 128 documents at temperature 0.07. Source, family and task rules leave a median of 25 unjudged documents treated as negatives, not 127. Source medians range from 7 for NarrativeQA to 46 for English MLDR. Filling the pool at random adds no negative on 37,657 of 320,000 query draws. The frozen sweep uses AdamW with warmup, a plateau and decay. Full E5 uses gradient caching~\cite{gradcache}.
+
+\paragraph{Predictive information path.} A randomly initialized Transformer replaces hidden inputs with a learned mask vector. The decoder sees only the normalized END root and target position. It minimizes cosine distance to the frozen target. Alternatives use contextual states at the masked positions, a root with a pooling residual, or the last visible leaf on the same recorded spans and masks. Root substitutions keep the decoder fixed. Only the composer transfers to retrieval. Fresh END starts from scratch. Initial heads match. From TRAIN metadata and seed 17 we reproduced both retrieval streams' query and document orders and every mask digest (supplement). Only transfer pays for pretraining.
+
+\subsection{Selection and uncertainty}
+For masked transfer and fresh END we compare selected checkpoints and the common endpoint. We also inspect the full trajectory at step 1 and every 1,000 updates through 10,000. The separate seed-17 frozen-feature sweep selects the earliest maximum across 50 checks at positive multiples of 1,000 updates. Step zero is a baseline, never a selection candidate. E5 uses a smaller selection diagnostic, not native DEV.
+
+\paragraph{Sensitivity analysis.} For intervals we fix the models, steps and corpora. Each of 50,000 paired draws resamples 200 MLDR queries or 1,865 legal families with replacement. We average over queries, counting multiplicities. For prediction we resample documents, keeping their windows together. We report pointwise 2.5th and 97.5th percentiles unless stated otherwise. We designed the additional checks after seeing the original DEV differences. Their intervals do not account for training, selection or corpus choice.
+
+\paragraph{Research tools.} The author used OpenAI GPT-6.2 and GPT-6.3 via omp to help design, code, run and analyze experiments, prepare figures, and draft, critique and revise the manuscript. The models supplied no relevance judgments. The author checked results against archived outputs and alternative calculations. Matplotlib rendered the figures.
+
+\section{RQ1: Does masked prediction transfer to retrieval?}
+\label{sec:rq1}
+\subsection{What does the prediction loss measure?}
+\label{sec:information}
+The decoder benefits from the correct root on TRAIN (Table~\ref{tab:decision}). We next test whether it still uses the root on the 200 judged MLDR DEV documents. None matched the 49,147 admitted fitting documents by ID, recorded family or exact text hash. For each document, we draw eight windows of at most 16 leaves, hide 30\% of their positions rounded up, and predict the same hidden targets with all six methods. We average cosine distance within each window, then within each document. The 7,328 target presentations are not independent observations.
+
+\begin{table}[t]
+\caption{Prediction on the 200 positive DEV documents. Lower loss is better. Gain is control loss minus END loss. Intervals resample documents, holding all eight draws fixed.}
+\label{tab:dev-prediction}
+\centering\small\setlength{\tabcolsep}{3pt}
+\input{reader/prediction}
+\end{table}
+
+\paragraph{Use is not an advantage over pooling.} Replacing the root with zero increases mean loss on every document. END also beats the separately trained last-visible predictor on 184 of 200 documents. But the count-weighted mean of the visible leaves, used directly as the prediction at every hidden position, beats END on all 200 (Table~\ref{tab:dev-prediction}). Even copying the nearest visible leaf wins on 170. The latter can use a different neighbor for every target; the mean needs only one vector. The trained decoder therefore uses its input, but it does not outperform a simple summary on these windows.
+
+\paragraph{Does the predictor distinguish the missing positions?}
+The 200 positives are selected by relevance and the windows stop at 16 leaves. We therefore sample from the catalog without using judgments. We exclude 15,523 candidates matching an admitted training document by ID or exact text. They remain in the original retrieval task. We sample 384 documents each from the 2--15 and 16--63 leaf groups and take all 350 remaining documents with at least 64 leaves. We use four windows per document and width, testing both widths 16 and 64 on the last group. The supplement reports every cohort separately.
+
+For \(m\) hidden positions, let \(p_i\) be the predicted unit vector and \(t_i\) its target. The actual loss \(L\) and its expectation \(U\) after a uniform random permutation of the targets are
+\[
+ L=1-\tfrac{1}{m}\textstyle\sum_i p_i^\top t_i,
+ \qquad U=1-\bar p^\top\bar t .
+\]
+Each target is equally likely at every position, including its original one. Thus \(G=U-L\) measures how much the original pairing helps. A predictor that repeats the same vector has \(G=0\) regardless of its accuracy.
+
+Compare the END/root decoder (E) with a decoder that reads a contextual vector at each hidden position (P). The two models saw the same training spans and masks. At width 64, E and P have mean losses of 0.187444 and 0.187370. But P has a larger \(G\) on 348 of 350 documents. The mean gap separates as
+\[
+ L_E-L_P=\underbrace{(U_E-U_P)}_{-0.015532}
+          +\underbrace{(G_P-G_E)}_{+0.015606}.
+\]
+E better matches the target set on average. P gains more from the original assignment. Both components exceed the common 95\% sensitivity half-width of 0.006142 across 40 contrasts, while their sum does not. This cancellation does not establish equivalence. The visible mean achieves a loss of 0.098533 without distinguishing positions at all.
+
+\paragraph{How often is the pairing right?}
+A few large margins can raise \(G\). On fresh masks we therefore compare each original pair of targets with the same pair swapped, counting ties as half. At width 64, P scores 0.853 against E's 0.598, leading on 344 of the same 350 documents. Yet copying the nearest visible leaf scores 0.911. At width 16 the three scores are 0.673, 0.500 and 0.794. Local similarity alone can resolve many swaps. The supplement keeps pairs from the same document together when estimating uncertainty.
+
+\subsection{Transfer under matched retrieval training}
+We discard the decoder and fit retrieval heads with the composer. At selection, transfer raises nDCG@10 on 26 queries, lowers it on 41 and ties on 133. The mean difference is \(-0.045418\). Of the 184 documents on which END beats the trained last-visible predictor, only 22 correspond to a retrieval gain, 38 to a loss and 124 to a tie. Prediction and retrieval use different controls, and the hidden span need not answer the query. These counts describe the overlap, not a causal effect. Differences throughout use unrounded scores.
+
+At update 10,000, transfer scores 0.255363 versus 0.311138 for fresh END. Transfer trails at nine of eleven common checks, leads at one and ties at one. These are two training runs, not eleven trials. Choosing on the other 199 queries before scoring each omitted query still leaves transfer behind by 0.042572. The full schedules took 7,146.65 seconds for pretraining plus retrieval versus 4,799.33 for fresh END, excluding shared feature creation. The runs match retrieval exposure at a common step, not at their different selected steps or at equal cost. The partial pooled/root run yields no selection.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/depth.pdf}
+\caption{Masked transfer versus a fresh start on English MLDR. \textbf{a} Eleven checks from update 1; open marks show selected checkpoints. \textbf{b} Recall at those checkpoints by cutoff on a logarithmic scale. Markers identify ranks 10, 100 and 1,000. Fresh training leads at ten but trails at a thousand}
+\label{fig:depth}
+\end{figure*}
+
+\section{RQ2: Can the reader reverse an encoder comparison?}
+\label{sec:rq2}
+The two tests below intervene at different stages. Reranking changes the order within a fixed list but cannot recover an omitted document. A fitted map scores the entire catalog again and can change which documents enter the list.
+
+\subsection{Do deeper hits make a better shortlist?}
+\label{sec:depth}
+Each query has one judged positive. At the selected checkpoints, masked transfer retrieves fewer positives than fresh END in the first ten (77 versus 83) and first hundred (113 versus 115), but more in the first thousand (163 versus 158). The difference changes sign more than once (Figure~\ref{fig:depth}). The net gain of five at 1,000 hides fifteen changes: ten positives occur only in the masked list and five only in the fresh list. Both lists contain the positive for 153 queries and both miss it for 32.
+
+We rerank each top 1,000 with the same fixed single-vector cosine scorer (the K1 profile below). We neither fit to the lists nor combine scores. Reranking cannot change the membership of a list. A newly covered positive helps nDCG@10 only if this second reader moves it into the first ten.
+
+After reranking, nDCG@10 is 0.529788 for the masked list and 0.520902 for the fresh list. The paired gain is \(0.008886\) (pointwise 95\% interval \(0.001934\) to \(0.017427\)). Only six queries improve, none decline and 194 tie. Three gains come from positives found only by masked transfer. On three other queries both lists contain the positive, but it faces different competitors. Thus the reversal is not just a recall effect. The Recall@1,000 difference itself is \(+0.025\) with an interval of \([-0.010,+0.065]\).
+
+\paragraph{Does this reversal persist?}
+We repeat the comparison with BM25 and vary how many documents each reader can reorder. At depth 10 the masked list trails by 0.037845 with K1 and 0.034424 with BM25. At depth 1,000 it leads with both readers (Figure~\ref{fig:shortlist}). For BM25, the gain is \(+0.019878\) with a pointwise interval of \([-0.001180,+0.044249]\); 11 queries improve and 10 decline. In the masked list, increasing depth admits 86 additional positives. BM25 places 71 of them in the top ten, but 15 previously covered positives lose discounted gain.
+ 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/shortlist.pdf}
+\caption{Reranking English MLDR lists. \textbf{a} nDCG@10 by reader and depth. \textbf{b} Masked minus fresh with a simultaneous 95\% band over 70 paired comparisons. The dotted line is the native gap. Markers are offset for clarity. Both readers reverse the ordering, but all displayed intervals include zero}
+\label{fig:shortlist}
+\end{figure*}
+
+Selecting on the other 199 queries changes one choice and neither depth-1,000 gap. Across four common checkpoint pairs and the selected pair, seven depths and two rerankers, transfer leads 17 times, trails 39 and ties 14. Resampling whole query paths gives a common half-width of 0.075820 over the 70 differences. Only one clears it, favoring fresh END at step 5,000 with BM25 and depth 50. The band does not correct for selection.
+
+By step 9,000 both runs had used all 15,523 candidates shared with TRAIN as assumed negatives, and 2,606 also as positives. Removing these competitors preserves every judged DEV positive. Transfer still trails by 0.043939 in native ranking. Reranking the first 500 survivors with K1 roughly halves its advantage, from 0.009397 to 0.004745 (supplement).
+
+On the original catalog K1 and BM25 alone score 0.535494 and 0.652015, above either corresponding reranked list. The first stage still searches the corpus. The reversal tells us which list a reader uses better, not that reranking saves work or beats direct search.
+
+\paragraph{Does the reversal transfer to legal cases?}
+We apply both selections unchanged to ECtHR-PCR, where a case can cite many precedents. Masked transfer trails fresh END in nDCG@10 (0.056610 versus 0.068144) and Recall@1,000 (0.416 versus 0.442). K1 reranking gives 0.137333 and 0.140983, both below K1 alone at 0.142305. The deficit narrows by 0.007884 (paired family interval 0.001788 to 0.014115) but does not reverse.
+
+Citations in both lists account for \(-0.011300\) of the \(-0.011534\) native gap but only \(-0.000017\) after reranking. Fresh-only citations then contribute \(-0.006763\), outweighing \(+0.003130\) from masked-only citations. K1 can repair a poor rank, not a missing precedent.
+
+\paragraph{Why prediction can survive a change in ranking.}
+Let \(r\) be a unit root, \(q\) a fixed query and \(h\) a decoder. For an orthogonal matrix \(R\), a decoder able to absorb the inverse can produce exactly the same prediction:
+\[
+  r'=Rr,\qquad h'(r')=h(R^\top r')=h(r).
+\]
+Yet \(q^\top Rr\) can differ from \(q^\top r\). This example shows why prediction alone cannot identify the query coordinate system. It does not show that the learned model rotated its roots or that retrieval training cannot realign them.
+
+A separate future-chunk diagnostic illustrates the importance of the reader. We keep the native queries fixed and score two outputs of each model after 10,000 updates. Using the prediction head instead of the root reduces nDCG@10 for the flat model (0.463425 to 0.309950) but raises it for the tree (0.001577 to 0.287203). All four values matched after refitting from cached features, although some flat ranks changed. Unlike the masked transfer test, this diagnostic fits no relevance head. It cannot distinguish information loss from a mismatch between the representation and the query.
+
+\subsection{What can a supervised reader recover?}
+\label{sec:probe}
+We revisit seven archived probes. Each trains a residual projection on one side only: after the fixed document export or on the query. Each projection has 197,504 parameters. The probes share recorded retrieval streams, not total work. We select the earliest best DEV score among update 1 and every 200 updates through 10,000. Initialization is not eligible. Figure~\ref{fig:probes} shows all 51 observations per run.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/probes.pdf}
+\caption{Supervised readers of fixed representations. \textbf{a} Document projections bring the tree root close to pooling. \textbf{b} Query projections read the original exports. ``Prediction'' denotes the future-chunk head output. Open circles mark selections; lines connect checks within one seed}
+\label{fig:probes}
+\end{figure*}
+
+Starting from the tree root's 0.001577, a query adapter reaches 0.467500 and a document adapter reaches 0.526695. The stronger result is still below the corresponding pooled document control at 0.539302. This ordering persists at the common endpoint (0.523013 versus 0.526229). The two document projections started with identical tensors. The fixed tree thus supports substantially better ranking than its raw dot products suggest, but learning a reader did not establish an advantage over pooling.
+
+These probes supply relevance supervision and can change distances between documents. They show neither that a rotation suffices nor that the root retains every useful distinction. In particular, they do not rescue the masked-transfer result: the probes use a different predictive task and freeze a different part of the model.
+
+\subsection{Is a change of coordinates enough?}
+\label{sec:alignment}
+We restrict the reader to a single orthogonal map. Unlike a learned residual projection, this map preserves every pairwise distance and dot product within the document collection. It can change angles with a fixed query but cannot independently stretch one document direction.
+
+Let \(\bar d_i\) average the unit vectors of all positives for training query \(q_i\). All queries receive equal weight, regardless of their number of positives. Writing unit queries as rows, we solve the orthogonal Procrustes problem~\cite{procrustes}:
+\[
+  \sum_i \bar d_i^\top q_i = U\Sigma V^\top,\qquad
+  R=UV^\top .
+\]
+This choice minimizes the sum of squared distances from \(dR\) to \(q_i\), averaged over each query's positives. We allow reflections, with no translation or centering. At search time we equivalently score the original documents against \(qR^\top\).
+
+The fit uses 38,033 TRAIN queries and 46,539 positive pairs from FiQA, English MLDR and NarrativeQA. We exclude whole queries on a document-family overlap with DEV candidates or a query ID or normalized-wording match with DEV. We fit a control by permuting the TRAIN queries once across intact positive sets. No DEV query vector enters either fit. The earlier predictive task still shares corpus material with evaluation.
+
+\begin{table}[t]
+\centering
+\caption{English MLDR DEV nDCG@10 after alignment, all 200 queries and 200,000 candidates. Each row uses separate maps. Identity leaves the export unchanged; paired uses the original TRAIN links; shuffled permutes those links.}
+\label{tab:alignment}
+\input{historical/alignment}
+\end{table}
+
+Only the tree root improves over identity (Table~\ref{tab:alignment}). It gains on 41 queries, ties on 159 and loses on none by nDCG@10. Its Recall@1,000 rises from 0.175 to 0.705. Yet it remains far below unmodified pooling. For the other five exports the fit increases mean cosine on positive TRAIN pairs while \emph{reducing} DEV nDCG@10. Fitting positive pairs does not require the reader to separate them from competing documents.
+
+The shuffled fits in Table~\ref{tab:alignment} put no judged positive in the top ten. This checks pairing, not statistical significance. Comparing these fits with residual adapters does not isolate nonlinearity: the adapters also use negatives, a different loss and checkpoint selection.
+
+\subsection{Do the same readers favor the same root?}
+\label{sec:fixed-end}
+We now hold the fitting data, supervision and squared-error objective fixed. We reconstruct both END encoders \emph{before} retrieval training. We score each frozen export directly, fit the orthogonal reader, then relax the constraint using ridge regression. Both fits include a penalty of \(\lVert R\rVert_F^2/768\), constant for an orthogonal map. We normalize mapped documents for scoring. We use no negatives and select no checkpoint or penalty on these scores.
+
+Neither END export places a judged document in the top ten directly. The orthogonal map takes fresh END to 0.445556 and leaves masked END at zero. Ridge gives the opposite ordering: 0.016921 for fresh and 0.188745 for masked. Under the orthogonal map, masked END trails on 115 queries and wins on none. Under ridge, it wins on 55 and trails on three. This is a change in relative performance, not evidence that ridge is better: unmodified weighted pooling scores 0.535494.
+
+Removing MLDR labels from map fitting leaves 30,769 TRAIN queries. The orthogonal difference remains large (\(-0.404565\)), but the ridge difference shrinks to \(+0.024771\), with a pointwise interval of \([-0.002711,+0.054445]\). This ablation also reduces the number of fitting examples. A separate within-source shuffle moves every query, although 21 queries still share a positive with their substitute. Both END exports then score zero with both maps. The supplement reports all 35 conditions, including the weighted, flat and tree controls.
+
+\paragraph{How stable is the reversal?}
+The mean TRAIN document vector has norm 0.997 for fresh END but 0.503 for masked END. The fresh roots thus cluster around a common direction, despite supporting strong ranking after alignment. Subtracting the TRAIN means before fitting and scoring reduces the orthogonal gap to \(-0.247\), while the ridge gap remains positive at \(+0.141\). Both cross-moments have numerical rank 767 of 768. Reversing the weakest singular direction changes neither orthogonal nDCG@10 score at either origin.
+
+The ridge penalty matters. At one tenth of the original penalty, the masked advantage disappears: the differences are \(-0.015\) uncentered and \(-0.028\) centered. At ten times the penalty the respective differences are \(+0.072\) and \(+0.063\). All four intervals include zero under the simultaneous check in the supplement. Switching from orthogonal to ridge moves the comparison toward masked END in all six settings, but does not always put it ahead. Weighted pooling beats both END roots under every matched map and origin.
+
+\paragraph{Does better assignment carry over to search?}
+We now include P, the predictor that read each hidden position separately. We discard its decoder and use only its END vector. We refit all maps on 38,614 screened TRAIN queries from five sources. Relative to E, P gains 0.020 nDCG@10 under the orthogonal map but loses 0.062 under ridge. Both gaps are smaller than the common sensitivity half-width of 0.080. The assignment advantage did not yield a consistent ranking advantage.
+
+The E minus fresh gaps are \(-0.487\) and \(+0.139\), respectively. Requiring explicit eligibility for each query and every member of its positive families leaves 28,194 queries and gaps of \(-0.481\) and \(+0.167\). Weighted pooling leads under both maps on both samples. These are new fits on the same development benchmark, not independent replications.
+
+\subsection{Does training improve on initialization?}
+\label{sec:capacity}
+All eight frozen-feature conditions complete 50,000 updates. Each best eligible trained checkpoint scores below its own initialization, and each endpoint falls further (Figure~\ref{fig:capacity}). This is not a comparison only at the late endpoint; performance between checks is unmeasured. Pooling with fitted heads also degrades, so recursion alone cannot explain the pattern. Recorded training streams match, but architectures, resource costs and initial tensors need not match. The comparison bounds the tested recipe, not each model's potential.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/native_capacity.pdf}
+\caption{English MLDR development nDCG@10 at initialization, the selected trained checkpoint and the 50,000-update endpoint. Initialization leads on all eight rows. Segments connect measurements, not uncertainty bounds. Tree initialization passes normalized parent directions and counts rather than computing exact flat pooling}
+\label{fig:capacity}
+\end{figure*}
+
+\subsection{What changes when the encoder adapts?}
+\label{sec:adapt}
+Released E5-large scores 0.567228 nDCG@10 with weighted pooling. Fitting heads to the frozen encoder yields 0.565988. Updating both heads and the last layer yields 0.562174 on the same DEV axes. Last-layer adaptation raises Recall@1,000 from 0.895 to 0.910 despite losing nDCG@10. The encoder update and learned head changes are not isolated.
+
+With full adaptation, nDCG@10 is 0.546987 for flat and 0.538761 for pooling. Recall@1,000 is 0.900 for flat and 0.910 for pooling. Both remain below released pooling on the primary point estimate.
+
+A smaller diagnostic selects the checkpoints, not native DEV. With BM25, last-layer E5 scores above frozen E5, but both trail BM25 alone. The paired change in the gap is uncertain (\(+0.005691\); joint 95\% band \([-0.033621,+0.045003]\); supplement).
+
+\section{RQ3: When is a second stored vector useful?}
+\label{sec:rq3}
+We now hold the encoder and retrieval heads fixed. We compare equal coordinate budgets first, isolate the scoring rule next, and finally measure search time. These constraints are not interchangeable.
+\subsection{One vector or two segments?}
+\label{sec:state}
+K1 scores a single root by cosine similarity. K2 splits consecutive leaves by approximate token mass and takes the maximum cosine over the stored segments. Both use the same fitted heads and weighted pooling checkpoint, selected at step 1 of a 2,000-update stage. Its K1 nDCG@10 matches initialization (0.535494) and falls to 0.518018 at the endpoint. This stage is separate from the 50,000-update sweep.
+
+One 768-dimensional vector at 32-bit floating-point precision (FP32) and two at 16-bit precision (FP16) each require 3,072 coordinate bytes per document. K2 FP16 gains \(+0.013751\) nDCG@10 over K1 FP32 and adds 65 bytes to the entire index. Top-ten order changes for all 200 queries, yet nDCG@10 increases for only 24, decreases for 16 and ties for 160. With sparse judgments, different lists can receive the same score. K2 also gains at fixed precision and without fitted heads. Neither FP16 nor training alone explains the difference.
+
+\begin{table}[tbp]
+\caption{Original English MLDR indexes. The first three use GTE. Search time is the range of medians across three CPU processes (190 queries after ten warmups). Dashes indicate noncomparable values. BM25~\cite{bm25} excludes tokenization checkpoints}
+\label{tab:state}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Profile & nDCG@10 & Vector bytes & Index bytes & Time (ms) \\
+\midrule
+K1 FP32 & 0.535494 & 614,400,000 & 626,773,714 & 173--181 \\
+K2 FP16 & 0.549244 & 614,400,000 & 626,773,779 & 711--746 \\
+Chunk-max FP32 & 0.647606 & 4,095,261,696 & 4,107,637,530 & --- \\
+BM25 & 0.652015 & --- & 1,087,542,200 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chunk-max retains every leaf. BM25 uses lexical postings. Both beat the compact profiles in Table~\ref{tab:state} with larger indexes. In this implementation, K2 meets the coordinate budget but takes roughly four times the median search time of K1. These measurements omit query encoding.
+
+\subsection{Which differences survive a change of queries?}
+\label{sec:robust}
+\begin{table}[tbp]
+\caption{Paired nDCG@10 differences. Counts compare the first system with the second before rounding. Pointwise intervals resample 200 MLDR queries or 1,865 ECtHR families (1,960 cases) at fixed checkpoints. Rows share queries within tasks. Both MLDR index rows use the same heads}
+\label{tab:paired}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Task and inputs & Higher / lower / tied & Mean & 95\% interval \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Masked END minus fresh END}}\\
+MLDR, archived & 26 / 41 / 133 & \(-0.045418\) & \([-0.084449,-0.006987]\) \\
+ECtHR, native & 348 / 435 / 1,177 & \(-0.011534\) & \([-0.017462,-0.005840]\) \\
+ECtHR, K1 reranked & 138 / 174 / 1,648 & \(-0.003650\) & \([-0.005703,-0.001736]\) \\
+\addlinespace
+\multicolumn{4}{@{}l}{\emph{K2 FP16 minus K1 FP32}}\\
+MLDR, archived & 24 / 16 / 160 & \(+0.013751\) & \([-0.003063,+0.031230]\) \\
+MLDR, re-encoded & 24 / 16 / 160 & \(+0.015196\) & \([-0.001295,+0.032425]\) \\
+ECtHR, archived & 481 / 539 / 940 & \(-0.004173\) & \([-0.007915,-0.000455]\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{Query mix and encoding.} Dropping any one MLDR query preserves the direction of all three MLDR differences in Table~\ref{tab:paired}. Resampling the full query mix gives a different picture. The interval stays below zero for masked transfer, but spans zero for both comparisons of index state. With freshly encoded inputs, one judged positive moves from rank 11 to 10 under K2. It accounts for the entire change in the mean advantage. K1's nDCG@10 stays fixed.
+
+\paragraph{Missing judgments.} At fixed MLDR ranks we add positives from the two top tens, preserve supplied judgments and recompute both ideal scores. Erasing the K1-reranked lead takes at least three additions, BM25's six and fresh END's native lead eleven. Both K2 comparisons need five. Allowing only one addition per query gives the same minima. These are worst cases, not estimates of labeling error.
+
+\paragraph{Transfer of the storage profiles.} We apply both profiles without refitting to the same ECtHR-PCR v2 cases. We exclude families overlapping the final split and apply chronology and explicit exclusions before ranking. K2 scores 0.138132 against 0.142305 for K1. Recall@1,000 rises from 0.566603 to 0.572491. At the same coordinate cap, 38 documents need only one segment under K2.
+
+Shared citations connect 1,952 of 1,960 cases through their families. The intervals may understate uncertainty. For each of 5,087 precedents we omitted all families citing it. No omission erased either END gap, the narrowing of that gap or the K2 deficit. But 21 families chosen by their outcomes suffice to erase the narrowing (supplement).
+
+\subsection{Separating segment pooling from query-time selection}
+For a unit query \(q\) and fixed unit segment directions \(a,b\), define \(m=(a+b)/2\). The mean cosine is \(q^\top m\). The maximum is
+\[
+  \max(q^\top a,q^\top b)=q^\top m+\tfrac12|q^\top(a-b)|.
+\]
+The second term is half the absolute difference between the two segment scores. A competitor overtakes a document with a higher mean exactly when its advantage in this term exceeds the original mean-score margin. Equality gives a tie. For example, segment scores of \(0.6,0.6\) beat \(0.9,0.1\) on average but lose under the maximum. This condition describes a pairwise reversal, not which document is relevant.
+
+Table~\ref{tab:decomposition} separates two changes. The first replaces the full root with equally weighted segment directions, changing the pooling and normalization as well as the partition. Only the second holds the segment vectors fixed. On legal cases, the loss from selection exceeds the gain from segment pooling. On English questions, both estimates are positive but both joint bands span zero.
+
+\begin{table}[tbp]
+\caption{Changes in nDCG@10 under the fitted heads. Each row gives the new reader minus the previous reader. The joint 95\% bands cover five post hoc contrasts within each task. Counts compare unrounded query scores}
+\label{tab:decomposition}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Task & Change & Mean gap & Joint band & Wins/losses/ties \\
+\midrule
+MLDR & Mean $-$ root & \(+0.007279\) & \([-0.012040,+0.026598]\) & 20/8/172 \\
+ & Max $-$ mean & \(+0.006472\) & \([-0.012847,+0.025791]\) & 22/19/159 \\
+ECtHR & Mean $-$ root & \(+0.010814\) & \([+0.006193,+0.015435]\) & 608/348/1004 \\
+ & Max $-$ mean & \(-0.014987\) & \([-0.019608,-0.010367]\) & 421/651/888 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Normalizing \(m\) gives a third rule. The maximum leads it by \(0.015217\) on MLDR and trails by \(0.005149\) on legal cases. The legal maximum versus root band includes zero under the joint check, unlike the pointwise interval in Table~\ref{tab:paired}. Online Resource~1 gives all five contrasts.
+
+Three extra positives among 200 MLDR queries could erase either step of the gain, considered separately. Among 1,960 legal cases, erasing the mean's lead over the root takes 42 additions and over the maximum takes 57. These minima hold even if additions can fall below both top tens (supplement). Adding uncited decisions broadens the legal target; it does not identify missing citations.
+
+\paragraph{Can one stored vector recover the mean?}
+We stored \(m\) as one FP32 row and searched by inner product, without reading either segment. This preserved every query's nDCG@10 on both tasks, not every rank. Precomputing the unit root in the same format also preserved nDCG@10, so the two mean-over-root gains above carry over. Only the legal gain excludes zero in a separate six-comparison band per task. The supplement reports both precisions and rank changes. A cosine-only engine would normalize \(m\) and compute a different score.
+
+\paragraph{Do these directions depend on the fitted heads?}
+We repeated the comparison on the same DEV queries using pretrained GTE features without retrieval training. The stored mean again led the unit root on MLDR and legal cases (\(+0.007279\) and \(+0.010821\) nDCG@10). Taking the maximum instead of the mean again helped on MLDR (\(+0.006472\)) and hurt on legal cases (\(-0.015002\)). Both English joint bands include zero; neither legal band does. This post hoc check preserves the directions, not necessarily the rankings. The pipelines also differ in arithmetic (supplement).
+
+\subsection{What fits a search-time budget?}
+\label{sec:serving}
+What did the extra \(0.006472\) on MLDR cost with the fitted heads? We timed full scans of all 200,000 documents for the same 200 queries, one at a time. With FP32 arrays in memory, the stored mean and unit root both took 95.30\,ms at the reported precision. The maximum took 160.58\,ms with precomputed directions and 161.11\,ms with norms applied during search. We report the median over queries of each query's median over four passes on one CPU, including sorting but not encoding. The first process failed while checking its log after timing. We verified all its observations without retiming them (supplement).
+
+A separate routing experiment keeps normalized FP32 states in memory. Including routing and row maps, K1 takes 617 MB and K2 takes 1,231 MB. Exact search matches all 400 archived top-ten orders. For approximate search we group documents into 256 lists by spherical clustering of mean state directions. We visit lists by decreasing centroid similarity, score a fixed number of documents and evaluate both segments of each visited K2 document. Routing can therefore discard a relevant document before scoring.
+
+We use 40 queries to match K2's median time to two K1 budgets without relevance labels. Both pairs meet the 10\% tolerance on the other 160 queries without delays. At about 2.1\,ms K2 scores half as many documents and trails by 0.032191 nDCG@10. At about 7.9\,ms it leads by 0.004379. Matching time changes which candidates the reader sees. The direction depends on routing, hardware and query mix. The supplement gives the full timings, including the unmatched exact searches. These rows use a different implementation and query population from Table~\ref{tab:state}.
+
+\section{Discussion}
+For an index designer, the first question is whether a second stored vector pays for itself. Compare the full-document vector with the precomputed segment mean first. Both require one row, and exact scans took the same median time on our hardware. Then compare the mean with the maximum on the same segments. Only the second contrast measures the benefit of choosing a segment after seeing the query. In legal retrieval, combining these steps into a single comparison would hide the gain from splitting the text. For approximate search, repeat the comparison at the intended latency. The English K2 index trailed K1 under the tighter budget, where routing also changed which documents reached the scorer.
+
+A single loss can hide two opposing differences. Reassigning targets asks whether the predictions fit their own positions better than other positions in the same window. It does not distinguish syntax from local similarity: even copying the nearest visible chunk gives a large assignment gain. The visible mean provides the complementary control. It cannot distinguish positions, yet it beats both trained predictors on average in every cohort. These tests compare complete systems, not the causal contribution of an individual layer.
+
+A near-zero direct score does not establish that the vector discarded the distinctions a query needs. Even the tightly clustered fresh roots support much better ranking after a distance-preserving map. The penalty check also rules out a stronger reading: the data do not support a general advantage for the pretrained root with an unconstrained linear reader. Matching the retrieval stream controls exposure, not what a fresh model could do with the extra pretraining time.
+
+\section{Conclusion}
+Masked prediction did not improve direct retrieval in the matched runs. The ranking of encoders depended on the reader: reranking reversed the ordering on English questions but not on legal cases, and the frozen comparison depended on the map and its penalty. For index design, compare the precomputed segment mean with the whole-document vector before allocating a second row. On legal cases the mean improved on the root while the maximum fell below it. On English questions the observed advantage of the maximum over the mean remains uncertain.
+
+\section*{Limitations}
+We repeatedly used the same development data. The focal comparison has one training seed; resampling cannot replace retraining or a held-out test. Exact overlap screens miss paraphrases and cannot undo pretraining exposure. Sparse judgments may omit relevant documents, including some treated as negatives. The prediction checks sample windows, not necessarily the answer passage. Only 350 screened candidates support width 64. The legal task changes both the corpus and the label process. Search times depend on hardware and exclude query encoding. The code and aggregates support partial replay; a full rerun requires separately authorized inputs.
+\section*{Supplementary information}
+\textbf{Online Resource 1.} Training exposure, evaluation protocols, additional results, sensitivity analyses and index measurements for both retrieval tasks.
+
+\section*{Statements and Declarations}
+\paragraph{Funding.} The author received no external funding.
+\paragraph{Competing interests.} The author declares no financial or non-financial competing interests.
+\paragraph{Author contributions.} Mihnea-Teodor Stoica is responsible for the study design, software, experiments, statistical analysis and manuscript.
+\paragraph{Data availability.} We provide the aggregate observations and rank counts at \url{https://github.com/MihneaTeodorStoica/one-vector-two-readers}. The \href{https://github.com/MihneaTeodorStoica/one-vector-two-readers/blob/main/docs/sources.md}{source register} identifies dataset revisions, providers and access conditions. We do not redistribute benchmark documents, case records or model states. The aggregates support the reported checks, not reconstruction of individual rankings.
+\paragraph{Code availability.} The same repository provides the analysis code, training programs, editable sources and instructions for reproducing the tables and figures without the original datasets. Full retraining requires separate access to the inputs and model states; some historical runs also require author-held components.
+\bibliographystyle{spmpsci}
+\bibliography{references}
+\end{document}

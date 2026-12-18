@@ -1,0 +1,220 @@
+claim_id	sha256	field	status	value	calculated_display	claim_display
+STATE.0.nDCG@10	7eceff2f20d59c26ac012c7acbcc2f60dc0972c13b2f38eb105acd85698cdaa0	query_macro.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+STATE.0.RR@100	7eceff2f20d59c26ac012c7acbcc2f60dc0972c13b2f38eb105acd85698cdaa0	query_macro.RR@100	match	0.5014313101525982	0.501431	0.501431
+STATE.0.R@10	7eceff2f20d59c26ac012c7acbcc2f60dc0972c13b2f38eb105acd85698cdaa0	query_macro.R@10	match	0.655	0.655000	0.655000
+STATE.0.R@100	7eceff2f20d59c26ac012c7acbcc2f60dc0972c13b2f38eb105acd85698cdaa0	query_macro.R@100	match	0.775	0.775000	0.775000
+STATE.0.R@1000	7eceff2f20d59c26ac012c7acbcc2f60dc0972c13b2f38eb105acd85698cdaa0	query_macro.R@1000	match	0.895	0.895000	0.895000
+STATE.0.coordinate_bytes	c1ca9a9785e9a66634fadc1b4d0d1cf43b6a4114123704efa3262df1e49791c3	storage.coordinate_bytes	match	614400000	614400000	614400000
+STATE.0.total_index_bytes	c1ca9a9785e9a66634fadc1b4d0d1cf43b6a4114123704efa3262df1e49791c3	storage.total_directory_bytes	match	626773714	626773714	626773714
+STATE.1.nDCG@10	4d88d4bf84e65348bfc6f27dd3c5fa8657791166a4510e553b5f33965026e8af	query_macro.nDCG@10	match	0.5492444039287855	0.549244	0.549244
+STATE.1.RR@100	4d88d4bf84e65348bfc6f27dd3c5fa8657791166a4510e553b5f33965026e8af	query_macro.RR@100	match	0.5167856509640394	0.516786	0.516786
+STATE.1.R@10	4d88d4bf84e65348bfc6f27dd3c5fa8657791166a4510e553b5f33965026e8af	query_macro.R@10	match	0.665	0.665000	0.665000
+STATE.1.R@100	4d88d4bf84e65348bfc6f27dd3c5fa8657791166a4510e553b5f33965026e8af	query_macro.R@100	match	0.785	0.785000	0.785000
+STATE.1.R@1000	4d88d4bf84e65348bfc6f27dd3c5fa8657791166a4510e553b5f33965026e8af	query_macro.R@1000	match	0.9	0.900000	0.900000
+STATE.1.coordinate_bytes	ccc5b28f16984498dbe31c05ab32ea1ad8567ae9361b9e2d7dba273d0fce171a	storage.coordinate_bytes	match	1228800000	1228800000	1228800000
+STATE.1.total_index_bytes	ccc5b28f16984498dbe31c05ab32ea1ad8567ae9361b9e2d7dba273d0fce171a	storage.total_directory_bytes	match	1241173783	1241173783	1241173783
+STATE.2.nDCG@10	505720767f3efdfdd6ecbb7d7697c453bfb6856da7ce3ec244bad0d208b32873	query_macro.nDCG@10	match	0.5921831825121392	0.592183	0.592183
+STATE.2.RR@100	505720767f3efdfdd6ecbb7d7697c453bfb6856da7ce3ec244bad0d208b32873	query_macro.RR@100	match	0.5579741097500985	0.557974	0.557974
+STATE.2.R@10	505720767f3efdfdd6ecbb7d7697c453bfb6856da7ce3ec244bad0d208b32873	query_macro.R@10	match	0.71	0.710000	0.710000
+STATE.2.R@100	505720767f3efdfdd6ecbb7d7697c453bfb6856da7ce3ec244bad0d208b32873	query_macro.R@100	match	0.82	0.820000	0.820000
+STATE.2.R@1000	505720767f3efdfdd6ecbb7d7697c453bfb6856da7ce3ec244bad0d208b32873	query_macro.R@1000	match	0.92	0.920000	0.920000
+STATE.2.coordinate_bytes	f61ce1939855e4c36142b2634485623888f3885da87bd17825c86493ec2e8082	storage.coordinate_bytes	match	2240335872	2240335872	2240335872
+STATE.2.total_index_bytes	f61ce1939855e4c36142b2634485623888f3885da87bd17825c86493ec2e8082	storage.total_directory_bytes	match	2252709688	2252709688	2252709688
+STATE.3.nDCG@10	6dde35c1c375762f05468c11cde1838c844581163373f5c55fad1d87fe092cf3	query_macro.nDCG@10	match	0.6183245054757429	0.618325	0.618325
+STATE.3.RR@100	6dde35c1c375762f05468c11cde1838c844581163373f5c55fad1d87fe092cf3	query_macro.RR@100	match	0.5855550322418399	0.585555	0.585555
+STATE.3.R@10	6dde35c1c375762f05468c11cde1838c844581163373f5c55fad1d87fe092cf3	query_macro.R@10	match	0.73	0.730000	0.730000
+STATE.3.R@100	6dde35c1c375762f05468c11cde1838c844581163373f5c55fad1d87fe092cf3	query_macro.R@100	match	0.825	0.825000	0.825000
+STATE.3.R@1000	6dde35c1c375762f05468c11cde1838c844581163373f5c55fad1d87fe092cf3	query_macro.R@1000	match	0.925	0.925000	0.925000
+STATE.3.coordinate_bytes	c34106a192659aeef525f3f75b58aab1cc4d6acd4ed6e0c38c14901736c8e268	storage.coordinate_bytes	match	3150541824	3150541824	3150541824
+STATE.3.total_index_bytes	c34106a192659aeef525f3f75b58aab1cc4d6acd4ed6e0c38c14901736c8e268	storage.total_directory_bytes	match	3162915713	3162915713	3162915713
+STATE.4.nDCG@10	f66aabcf1c94731cb7df62a0b0945554df70b2228cfc3c27c1bca1c24494d168	query_macro.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+STATE.4.RR@100	f66aabcf1c94731cb7df62a0b0945554df70b2228cfc3c27c1bca1c24494d168	query_macro.RR@100	match	0.5014310537444225	0.501431	0.501431
+STATE.4.R@10	f66aabcf1c94731cb7df62a0b0945554df70b2228cfc3c27c1bca1c24494d168	query_macro.R@10	match	0.655	0.655000	0.655000
+STATE.4.R@100	f66aabcf1c94731cb7df62a0b0945554df70b2228cfc3c27c1bca1c24494d168	query_macro.R@100	match	0.775	0.775000	0.775000
+STATE.4.R@1000	f66aabcf1c94731cb7df62a0b0945554df70b2228cfc3c27c1bca1c24494d168	query_macro.R@1000	match	0.895	0.895000	0.895000
+STATE.4.coordinate_bytes	ec6ba6ed75c66f38c41151142507a8ac31b72893c1341864b2f9ac8df62c6298	storage.coordinate_bytes	match	307200000	307200000	307200000
+STATE.4.total_index_bytes	ec6ba6ed75c66f38c41151142507a8ac31b72893c1341864b2f9ac8df62c6298	storage.total_directory_bytes	match	319573716	319573716	319573716
+STATE.5.nDCG@10	442229dfde14ca429d774ef44a07e583b372a07e48c4c6c0f3b95999f2dce2c2	query_macro.nDCG@10	match	0.5492444039287855	0.549244	0.549244
+STATE.5.RR@100	442229dfde14ca429d774ef44a07e583b372a07e48c4c6c0f3b95999f2dce2c2	query_macro.RR@100	match	0.5167693110947584	0.516769	0.516769
+STATE.5.R@10	442229dfde14ca429d774ef44a07e583b372a07e48c4c6c0f3b95999f2dce2c2	query_macro.R@10	match	0.665	0.665000	0.665000
+STATE.5.R@100	442229dfde14ca429d774ef44a07e583b372a07e48c4c6c0f3b95999f2dce2c2	query_macro.R@100	match	0.785	0.785000	0.785000
+STATE.5.R@1000	442229dfde14ca429d774ef44a07e583b372a07e48c4c6c0f3b95999f2dce2c2	query_macro.R@1000	match	0.9	0.900000	0.900000
+STATE.5.coordinate_bytes	053a4174f10691dd7349809e4cfa01925cb092db26404e593acbc099539d5fb1	storage.coordinate_bytes	match	614400000	614400000	614400000
+STATE.5.total_index_bytes	053a4174f10691dd7349809e4cfa01925cb092db26404e593acbc099539d5fb1	storage.total_directory_bytes	match	626773779	626773779	626773779
+STATE.6.nDCG@10	cf970b3163159f7a35a444a629bba7019aa78319cfffa8ac7eaf325ae33ea326	query_macro.nDCG@10	match	0.6476056102478257	0.647606	0.647606
+STATE.6.RR@100	cf970b3163159f7a35a444a629bba7019aa78319cfffa8ac7eaf325ae33ea326	query_macro.RR@100	match	0.6151816770959528	0.615182	0.615182
+STATE.6.R@10	cf970b3163159f7a35a444a629bba7019aa78319cfffa8ac7eaf325ae33ea326	query_macro.R@10	match	0.755	0.755000	0.755000
+STATE.6.R@100	cf970b3163159f7a35a444a629bba7019aa78319cfffa8ac7eaf325ae33ea326	query_macro.R@100	match	0.82	0.820000	0.820000
+STATE.6.R@1000	cf970b3163159f7a35a444a629bba7019aa78319cfffa8ac7eaf325ae33ea326	query_macro.R@1000	match	0.925	0.925000	0.925000
+STATE.6.coordinate_bytes	1e875f3df1eaf2333fe52f5fea3eec19813b247cbb0a2473788de31248918e1e	storage.coordinate_bytes	match	4095261696	4095261696	4095261696
+STATE.6.total_index_bytes	1e875f3df1eaf2333fe52f5fea3eec19813b247cbb0a2473788de31248918e1e	storage.total_directory_bytes	match	4107637530	4107637530	4107637530
+STATE.CANDIDATES	c1ca9a9785e9a66634fadc1b4d0d1cf43b6a4114123704efa3262df1e49791c3	axes.document_count	match	200000	200000	200000
+STATE.QUERIES	ac20af16deb9722cddcf1165a22d3d8dad72e69a316fa2978a3f15c0a9d85ad9	split,query_count,candidate_count	match	200	200	200
+STATE.DELTA	255a5bfb8ad1072e73cd735b0e96f565baa4737af1e218333d94f7399bca7842	rows[5].query_macro.nDCG@10 minus rows[0] same field	match	0.013750769658142148	+0.013751	+0.013751; joint state count / precision / scoring; no interval
+STATE.CAP	255a5bfb8ad1072e73cd735b0e96f565baa4737af1e218333d94f7399bca7842	rows[0,5].coordinates / 200000 times dtype bytes	match	3072	3072	3072
+STATE.BYTEDELTA	255a5bfb8ad1072e73cd735b0e96f565baa4737af1e218333d94f7399bca7842	rows[5].total_index_bytes - rows[0].total_index_bytes	match	65	+65	+65
+BM25.nDCG@10	e96074ae4f5e89ae6448361f26decc4a8abc062e0c9c65a24804922109f3715d	mldr_en.metrics.query_macro.nDCG@10	match	0.6520154061663399	0.652015	0.652015
+BM25.RR@100	e96074ae4f5e89ae6448361f26decc4a8abc062e0c9c65a24804922109f3715d	mldr_en.metrics.query_macro.RR@100	match	0.6246436270895442	0.624644	0.624644
+BM25.R@10	e96074ae4f5e89ae6448361f26decc4a8abc062e0c9c65a24804922109f3715d	mldr_en.metrics.query_macro.R@10	match	0.755	0.755000	0.755000
+BM25.R@100	e96074ae4f5e89ae6448361f26decc4a8abc062e0c9c65a24804922109f3715d	mldr_en.metrics.query_macro.R@100	match	0.875	0.875000	0.875000
+BM25.R@1000	e96074ae4f5e89ae6448361f26decc4a8abc062e0c9c65a24804922109f3715d	mldr_en.metrics.query_macro.R@1000	match	0.96	0.960000	0.960000
+BM25.INDEX	54d61c059339e2f8660c375792dad26bc1bf98c225d649b8072fa5bf89ff854e	mldr_en.storage.index_artifact_bytes	match	1087542200	1087542200	1087542200
+COHORT.0.initial.nDCG@10	acf8aef6e6a6b6111cc640d82ecc7bc9e82ac242ac275dad0908fadeb255ec83	initial0_native_metrics.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+COHORT.0.initial.R@1000	acf8aef6e6a6b6111cc640d82ecc7bc9e82ac242ac275dad0908fadeb255ec83	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.0.selected.nDCG@10	acf8aef6e6a6b6111cc640d82ecc7bc9e82ac242ac275dad0908fadeb255ec83	selection.selected_query_macro.nDCG@10	match	0.5184397420023579	0.518440	0.518440
+COHORT.0.selected.R@1000	acf8aef6e6a6b6111cc640d82ecc7bc9e82ac242ac275dad0908fadeb255ec83	selection.selected_query_macro.R@1000	match	0.85	0.850000	0.850000
+COHORT.0.endpoint.nDCG@10	acf8aef6e6a6b6111cc640d82ecc7bc9e82ac242ac275dad0908fadeb255ec83	endpoint_native_metrics.query_macro.nDCG@10	match	0.4617530705740676	0.461753	0.461753
+COHORT.0.endpoint.R@1000	acf8aef6e6a6b6111cc640d82ecc7bc9e82ac242ac275dad0908fadeb255ec83	endpoint_native_metrics.query_macro.R@1000	match	0.815	0.815000	0.815000
+COHORT.0.step	acf8aef6e6a6b6111cc640d82ecc7bc9e82ac242ac275dad0908fadeb255ec83	selection.selected_step	match	2000	2000	2000
+COHORT.1.initial.nDCG@10	094438ef8bf90769561e7d40034915187dc849d27213cdc105cbf2e33fd87b1c	initial0_native_metrics.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+COHORT.1.initial.R@1000	094438ef8bf90769561e7d40034915187dc849d27213cdc105cbf2e33fd87b1c	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.1.selected.nDCG@10	094438ef8bf90769561e7d40034915187dc849d27213cdc105cbf2e33fd87b1c	selection.selected_query_macro.nDCG@10	match	0.5126958086739855	0.512696	0.512696
+COHORT.1.selected.R@1000	094438ef8bf90769561e7d40034915187dc849d27213cdc105cbf2e33fd87b1c	selection.selected_query_macro.R@1000	match	0.865	0.865000	0.865000
+COHORT.1.endpoint.nDCG@10	094438ef8bf90769561e7d40034915187dc849d27213cdc105cbf2e33fd87b1c	endpoint_native_metrics.query_macro.nDCG@10	match	0.4541717822509571	0.454172	0.454172
+COHORT.1.endpoint.R@1000	094438ef8bf90769561e7d40034915187dc849d27213cdc105cbf2e33fd87b1c	endpoint_native_metrics.query_macro.R@1000	match	0.805	0.805000	0.805000
+COHORT.1.step	094438ef8bf90769561e7d40034915187dc849d27213cdc105cbf2e33fd87b1c	selection.selected_step	match	3000	3000	3000
+COHORT.2.initial.nDCG@10	214378b938793b4b5d1d871647a668b8fdfd7c4f8ea4e887ce354a34face7b4a	initial0_native_metrics.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+COHORT.2.initial.R@1000	214378b938793b4b5d1d871647a668b8fdfd7c4f8ea4e887ce354a34face7b4a	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.2.selected.nDCG@10	214378b938793b4b5d1d871647a668b8fdfd7c4f8ea4e887ce354a34face7b4a	selection.selected_query_macro.nDCG@10	match	0.5191818720078676	0.519182	0.519182
+COHORT.2.selected.R@1000	214378b938793b4b5d1d871647a668b8fdfd7c4f8ea4e887ce354a34face7b4a	selection.selected_query_macro.R@1000	match	0.865	0.865000	0.865000
+COHORT.2.endpoint.nDCG@10	214378b938793b4b5d1d871647a668b8fdfd7c4f8ea4e887ce354a34face7b4a	endpoint_native_metrics.query_macro.nDCG@10	match	0.40115380009117485	0.401154	0.401154
+COHORT.2.endpoint.R@1000	214378b938793b4b5d1d871647a668b8fdfd7c4f8ea4e887ce354a34face7b4a	endpoint_native_metrics.query_macro.R@1000	match	0.805	0.805000	0.805000
+COHORT.2.step	214378b938793b4b5d1d871647a668b8fdfd7c4f8ea4e887ce354a34face7b4a	selection.selected_step	match	3000	3000	3000
+COHORT.3.initial.nDCG@10	48ebd749ad23ddc0fdaff4e51cb25612f0729813c2316c21f230dc4611f4c1e0	initial0_native_metrics.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+COHORT.3.initial.R@1000	48ebd749ad23ddc0fdaff4e51cb25612f0729813c2316c21f230dc4611f4c1e0	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.3.selected.nDCG@10	48ebd749ad23ddc0fdaff4e51cb25612f0729813c2316c21f230dc4611f4c1e0	selection.selected_query_macro.nDCG@10	match	0.5151623169146344	0.515162	0.515162
+COHORT.3.selected.R@1000	48ebd749ad23ddc0fdaff4e51cb25612f0729813c2316c21f230dc4611f4c1e0	selection.selected_query_macro.R@1000	match	0.865	0.865000	0.865000
+COHORT.3.endpoint.nDCG@10	48ebd749ad23ddc0fdaff4e51cb25612f0729813c2316c21f230dc4611f4c1e0	endpoint_native_metrics.query_macro.nDCG@10	match	0.3970552450449584	0.397055	0.397055
+COHORT.3.endpoint.R@1000	48ebd749ad23ddc0fdaff4e51cb25612f0729813c2316c21f230dc4611f4c1e0	endpoint_native_metrics.query_macro.R@1000	match	0.8	0.800000	0.800000
+COHORT.3.step	48ebd749ad23ddc0fdaff4e51cb25612f0729813c2316c21f230dc4611f4c1e0	selection.selected_step	match	2000	2000	2000
+COHORT.4.initial.nDCG@10	0efd55f80289cefb1f0f418df820987cc3079542dffc4687a8198e644d212a31	initial0_native_metrics.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+COHORT.4.initial.R@1000	0efd55f80289cefb1f0f418df820987cc3079542dffc4687a8198e644d212a31	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.4.selected.nDCG@10	0efd55f80289cefb1f0f418df820987cc3079542dffc4687a8198e644d212a31	selection.selected_query_macro.nDCG@10	match	0.5111191670619715	0.511119	0.511119
+COHORT.4.selected.R@1000	0efd55f80289cefb1f0f418df820987cc3079542dffc4687a8198e644d212a31	selection.selected_query_macro.R@1000	match	0.865	0.865000	0.865000
+COHORT.4.endpoint.nDCG@10	0efd55f80289cefb1f0f418df820987cc3079542dffc4687a8198e644d212a31	endpoint_native_metrics.query_macro.nDCG@10	match	0.45557749752361587	0.455577	0.455577
+COHORT.4.endpoint.R@1000	0efd55f80289cefb1f0f418df820987cc3079542dffc4687a8198e644d212a31	endpoint_native_metrics.query_macro.R@1000	match	0.82	0.820000	0.820000
+COHORT.4.step	0efd55f80289cefb1f0f418df820987cc3079542dffc4687a8198e644d212a31	selection.selected_step	match	1000	1000	1000
+COHORT.5.initial.nDCG@10	2dc154c73996e34682281e1581bf1f8c5cac3d19497cb9cbe0280043077b2625	initial0_native_metrics.nDCG@10	match	0.535559524924205	0.535560	0.535560
+COHORT.5.initial.R@1000	2dc154c73996e34682281e1581bf1f8c5cac3d19497cb9cbe0280043077b2625	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.5.selected.nDCG@10	2dc154c73996e34682281e1581bf1f8c5cac3d19497cb9cbe0280043077b2625	selection.selected_query_macro.nDCG@10	match	0.5070478490422888	0.507048	0.507048
+COHORT.5.selected.R@1000	2dc154c73996e34682281e1581bf1f8c5cac3d19497cb9cbe0280043077b2625	selection.selected_query_macro.R@1000	match	0.865	0.865000	0.865000
+COHORT.5.endpoint.nDCG@10	2dc154c73996e34682281e1581bf1f8c5cac3d19497cb9cbe0280043077b2625	endpoint_native_metrics.query_macro.nDCG@10	match	0.4551179412180306	0.455118	0.455118
+COHORT.5.endpoint.R@1000	2dc154c73996e34682281e1581bf1f8c5cac3d19497cb9cbe0280043077b2625	endpoint_native_metrics.query_macro.R@1000	match	0.82	0.820000	0.820000
+COHORT.5.step	2dc154c73996e34682281e1581bf1f8c5cac3d19497cb9cbe0280043077b2625	selection.selected_step	match	3000	3000	3000
+COHORT.6.initial.nDCG@10	0a7d1374de4e1f3372f059c407891d0372c9661504d2a0e49717e33aeedcdce3	initial0_native_metrics.nDCG@10	match	0.5354936342706433	0.535494	0.535494
+COHORT.6.initial.R@1000	0a7d1374de4e1f3372f059c407891d0372c9661504d2a0e49717e33aeedcdce3	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.6.selected.nDCG@10	0a7d1374de4e1f3372f059c407891d0372c9661504d2a0e49717e33aeedcdce3	selection.selected_query_macro.nDCG@10	match	0.5066239390394468	0.506624	0.506624
+COHORT.6.selected.R@1000	0a7d1374de4e1f3372f059c407891d0372c9661504d2a0e49717e33aeedcdce3	selection.selected_query_macro.R@1000	match	0.87	0.870000	0.870000
+COHORT.6.endpoint.nDCG@10	0a7d1374de4e1f3372f059c407891d0372c9661504d2a0e49717e33aeedcdce3	endpoint_native_metrics.query_macro.nDCG@10	match	0.4519512541465147	0.451951	0.451951
+COHORT.6.endpoint.R@1000	0a7d1374de4e1f3372f059c407891d0372c9661504d2a0e49717e33aeedcdce3	endpoint_native_metrics.query_macro.R@1000	match	0.82	0.820000	0.820000
+COHORT.6.step	0a7d1374de4e1f3372f059c407891d0372c9661504d2a0e49717e33aeedcdce3	selection.selected_step	match	1000	1000	1000
+COHORT.7.initial.nDCG@10	f28570c5061bfba93f342efda0a061d2c155802a401769ea776d2f57a6446120	initial0_native_metrics.nDCG@10	match	0.535559524924205	0.535560	0.535560
+COHORT.7.initial.R@1000	f28570c5061bfba93f342efda0a061d2c155802a401769ea776d2f57a6446120	initial0_native_metrics.R@1000	match	0.895	0.895000	0.895000
+COHORT.7.selected.nDCG@10	f28570c5061bfba93f342efda0a061d2c155802a401769ea776d2f57a6446120	selection.selected_query_macro.nDCG@10	match	0.5001550310749178	0.500155	0.500155
+COHORT.7.selected.R@1000	f28570c5061bfba93f342efda0a061d2c155802a401769ea776d2f57a6446120	selection.selected_query_macro.R@1000	match	0.84	0.840000	0.840000
+COHORT.7.endpoint.nDCG@10	f28570c5061bfba93f342efda0a061d2c155802a401769ea776d2f57a6446120	endpoint_native_metrics.query_macro.nDCG@10	match	0.4528235590291744	0.452824	0.452824
+COHORT.7.endpoint.R@1000	f28570c5061bfba93f342efda0a061d2c155802a401769ea776d2f57a6446120	endpoint_native_metrics.query_macro.R@1000	match	0.82	0.820000	0.820000
+COHORT.7.step	f28570c5061bfba93f342efda0a061d2c155802a401769ea776d2f57a6446120	selection.selected_step	match	3000	3000	3000
+COHORT.FIG	f050fa91ffbb122cc90be671cdc17084da78b58ce777cdd616b886206fa9f3a1	eight plotted trajectories; figure data matched independent curve pins	outside six displays; not rendered	null		8/8 initialization > trained selection > endpoint; nDCG@10, no interval
+COHORT.PROTOCOL	a7738778d2987c38f31402ed81b1c06966716d1209e24693c8d3ec4257b102cc	rows[].eligible_selection_opportunities, rows[].updates, run_id, pairwise_observed_controls	outside six displays; not rendered	null		8 arms; 50 eligible positive-step checks; 50000 updates; 28 pairwise recorded stream comparisons
+LEGAL.17.step	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=17].selected_step	match	1800	1800	1800
+LEGAL.17.selection	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=17].selected_query_macro.nDCG@10	match	0.24080164134979054	0.240802	0.240802
+LEGAL.17.end	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=17].endpoint_nDCG@10	match	0.22957964837026412	0.229580	0.229580
+LEGAL.29.step	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=29].selected_step	match	3600	3600	3600
+LEGAL.29.selection	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=29].selected_query_macro.nDCG@10	match	0.2406508540563684	0.240651	0.240651
+LEGAL.29.end	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=29].endpoint_nDCG@10	match	0.22860056507698495	0.228601	0.228601
+LEGAL.43.step	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=43].selected_step	match	1600	1600	1600
+LEGAL.43.selection	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=43].selected_query_macro.nDCG@10	match	0.24356471014575692	0.243565	0.243565
+LEGAL.43.end	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	seeds[seed=43].endpoint_nDCG@10	match	0.23182042514620863	0.231820	0.231820
+LEGAL.selected_metrics_across_seeds.nDCG@10	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	selected_metrics_across_seeds.nDCG@10	match	[0.24167240185063862,0.001640520409746413]	0.241672 ± 0.001641	0.241672 ± 0.001641; sample SD
+LEGAL.endpoint_nDCG@10_across_seeds	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	endpoint_nDCG@10_across_seeds	match	[0.2300002128644859,0.0016506152146079608]	0.230000 ± 0.001651	0.230000 ± 0.001651; sample SD
+LEGAL.BM25	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	fixed_controls_same_observed_query_axis.BM25.nDCG@10	match	0.2072189809935262	0.207219	0.207219
+LEGAL.AXIS	3137b0bab7b7436df7e15d0279aaab7ba4189d5ceb7750c3ad3d4019bffd585f	population.selection_queries, population.native_candidates, selection.eligible_steps_per_seed	match	51	3 seeds; 51 eligible checks; same legal chronology and candidate axis	3 seeds; 51 eligible checks; same legal chronology and candidate axis
+MASK.TRANSFER.masked	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	selected_native_observed_DEV_nDCG10.masked	match	0.26571960127335026	0.265720	0.265720
+MASK.TRANSFER.fresh	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	selected_native_observed_DEV_nDCG10.fresh	match	0.3111380612656565	0.311138	0.311138
+MASK.TRANSFER.masked_minus_fresh	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	selected_native_observed_DEV_nDCG10.masked_minus_fresh	match	-0.04541845999230626	-0.045418	-0.045418
+MASK.STEP.masked	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	selected_steps.masked	match	9000	9000	9000
+MASK.STEP.fresh	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	selected_steps.fresh	match	10000	10000	10000
+MASK.MATCH	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	initial_heads,stream_comparison,whole_process_costs	match	10000	10000 per arm; matching recorded fields and 395008 initial head values; not total compute	10000 per arm; matching recorded fields and 395008 initial head values; not total compute
+MASK.CLOCK.PRETRAIN	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	pretraining_paid_separately_seconds	match	2436.59	2436.59	2436.59
+MASK.CLOCK.FRESH	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	whole_process_costs.fresh.wall_seconds	match	4799.33	4799.33	4799.33
+MASK.CLOCK.TRANSFER	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	whole_process_costs.masked	match	4710.06	4710.06	4710.06
+MASK.CLOCK.ALL	e27d4f6c2b8fa87e670394500cb6e2f96a55169a47dfb73074df17face2e73cc	whole_process_costs.masked.wall_seconds plus pretraining_paid_separately_seconds	match	7146.650000000001	7146.65	7146.65
+MASK.FIT.end_mean_cosine_distance	edfd3b1868575fde8335b2fd4c967fe1169a67e9b21854e2624ae83f13b63ff8	training_only_loss_windows[-1].end_mean_cosine_distance	match	0.13306720576249062	0.133067	0.133067
+MASK.FIT.last_mean_cosine_distance	edfd3b1868575fde8335b2fd4c967fe1169a67e9b21854e2624ae83f13b63ff8	training_only_loss_windows[-1].last_mean_cosine_distance	match	0.16271363678388298	0.162714	0.162714
+MASK.DOSE.optimizer_updates	edfd3b1868575fde8335b2fd4c967fe1169a67e9b21854e2624ae83f13b63ff8	matched_dose.optimizer_updates	match	10000	10000	10000
+MASK.DOSE.masked_chunk_predictions	edfd3b1868575fde8335b2fd4c967fe1169a67e9b21854e2624ae83f13b63ff8	matched_dose.masked_chunk_predictions	match	2800000	2800000	2800000
+MASK.DOSE.document_span_presentations	edfd3b1868575fde8335b2fd4c967fe1169a67e9b21854e2624ae83f13b63ff8	matched_dose.document_span_presentations	match	320000	320000	320000
+ROOT.CELL.0	c55ee2ce4e24b59b18c90c33e3dd8e5d7c167d5b9cf057547e29dff08bb94357	conditions_mean_cosine_distance correct vs zero, shuffled, unrelated	match	"{""correct"":0.20254865754395723,""last"":0.38525773398578167,""pooled"":0.38424015417695045,""shuffled"":0.45272125490009785,""unrelated"":0.4498375579714775,""zero"":0.3571705427020788}"	correct lower than all three interventions	correct lower than all three interventions
+ROOT.CELL.1	82e3dd18120abb90e5c95ed04b185b58172b22be1ee75271e2c5b54808ee9dc6	conditions_mean_cosine_distance correct vs zero, shuffled, unrelated	match	"{""correct"":0.16583721665665507,""last"":0.27491325233131647,""pooled"":0.2731826417148113,""shuffled"":0.27796631027013063,""unrelated"":0.286500652320683,""zero"":0.2568183531984687}"	correct lower than all three interventions	correct lower than all three interventions
+ROOT.CELL.2	4718ce63fba73e4db510471f842747e0aa879e6e0796639c56183a152dd5fd48	conditions_mean_cosine_distance correct vs zero, shuffled, unrelated	match	"{""correct"":0.20608708262443542,""last"":0.3748016934841871,""pooled"":0.3747913483530283,""shuffled"":0.46491302363574505,""unrelated"":0.4741085097193718,""zero"":0.35211576893925667}"	correct lower than all three interventions	correct lower than all three interventions
+ROOT.CELL.3	03553cbce251a260372e4fe7aab9618890dfe6b856cf33445a30fa6b4851bcfa	conditions_mean_cosine_distance correct vs zero, shuffled, unrelated	match	"{""correct"":0.12544447649270296,""last"":0.37298997677862644,""pooled"":0.3746256548911333,""shuffled"":0.4808932961896062,""unrelated"":0.5202914550900459,""zero"":0.3481940031051636}"	correct lower than all three interventions	correct lower than all three interventions
+ROOT.CELL.4	6ca12283fafa579c95e946b66d2013351674eb805f9b9fa89b1f350e39785298	conditions_mean_cosine_distance correct vs zero, shuffled, unrelated	match	"{""correct"":0.15787284448742867,""last"":0.2777160182595253,""pooled"":0.2803669283166528,""shuffled"":0.26879736967384815,""unrelated"":0.2608158774673939,""zero"":0.2581025017425418}"	correct lower than all three interventions	correct lower than all three interventions
+ROOT.DESIGN	fb4eded184dbe19234c0df8301728caea2d08a5edda22dca103d9adc6b01bad5	cells[].anchors (nested cell pins)	match	[16,16,16,16,16]	5 cells x 16 = 80	5 cells x 16 = 80
+MASK.EXPOSURE.observed_documents	65f7ea732609658a86774bf42d46f754203c3cbbcd539169c5f249567c2f7d32	observed_documents	outside six displays; not rendered	null		3119
+MASK.EXPOSURE.unique_represented_source_tokens	65f7ea732609658a86774bf42d46f754203c3cbbcd539169c5f249567c2f7d32	unique_represented_source_tokens	outside six displays; not rendered	null		97097262
+E5.1.nDCG@10	9e1c8c0e2b51ab6f10e0720f7d0abc05e9efe8996a97afad5e79b7c453226cfc	metrics.query_macro.nDCG@10	match	0.5659878691075904	0.565988	0.565988
+E5.1.RR@100	9e1c8c0e2b51ab6f10e0720f7d0abc05e9efe8996a97afad5e79b7c453226cfc	metrics.query_macro.RR@100	match	0.5333986974203253	0.533399	0.533399
+E5.1.R@1000	9e1c8c0e2b51ab6f10e0720f7d0abc05e9efe8996a97afad5e79b7c453226cfc	metrics.query_macro.R@1000	match	0.895	0.895000	0.895000
+E5.1.STEP	9e1c8c0e2b51ab6f10e0720f7d0abc05e9efe8996a97afad5e79b7c453226cfc	endpoint.optimizer_step	match	1000	1000	1000
+E5.2.nDCG@10	3c88a7e036dd708e545454b4712053c6b35c393c2dcb2f374ae8b830fe302a83	metrics.query_macro.nDCG@10	match	0.5621737646006529	0.562174	0.562174
+E5.2.RR@100	3c88a7e036dd708e545454b4712053c6b35c393c2dcb2f374ae8b830fe302a83	metrics.query_macro.RR@100	match	0.5275312709315806	0.527531	0.527531
+E5.2.R@1000	3c88a7e036dd708e545454b4712053c6b35c393c2dcb2f374ae8b830fe302a83	metrics.query_macro.R@1000	match	0.91	0.910000	0.910000
+E5.2.STEP	3c88a7e036dd708e545454b4712053c6b35c393c2dcb2f374ae8b830fe302a83	endpoint.optimizer_step	match	1000	1000	1000
+FUTURE.0	db48b22bd4dc1d6349042a24791bfd75806d1188bddd643f53f468b9bf29f2a8	conditions[0].query_macro.nDCG@10	match	0.4634249418574409	0.463425	0.463425
+FUTURE.1	db48b22bd4dc1d6349042a24791bfd75806d1188bddd643f53f468b9bf29f2a8	conditions[1].query_macro.nDCG@10	match	0.3099499879265199	0.309950	0.309950
+FUTURE.2	db48b22bd4dc1d6349042a24791bfd75806d1188bddd643f53f468b9bf29f2a8	conditions[2].query_macro.nDCG@10	match	0.0015773243839286438	0.001577	0.001577
+FUTURE.3	db48b22bd4dc1d6349042a24791bfd75806d1188bddd643f53f468b9bf29f2a8	conditions[3].query_macro.nDCG@10	match	0.28720263835844784	0.287203	0.287203
+PROTOCOL.TIES	ac20af16deb9722cddcf1165a22d3d8dad72e69a316fa2978a3f15c0a9d85ad9	tie_policy,candidate_mask	outside six displays; not rendered	null		descending document ID on exact ties; no near-tie tolerance
+E5.3.nDCG@10	c2142c42a76173b00e63e3f1b1896d8dac6b4f44c34dfdafc5ea007107d758ef	metrics.query_macro.nDCG@10	match	0.5672275356954343	0.567228	0.567228
+E5.3.RR@100	c2142c42a76173b00e63e3f1b1896d8dac6b4f44c34dfdafc5ea007107d758ef	metrics.query_macro.RR@100	match	0.5330953846353096	0.533095	0.533095
+E5.3.R@1000	c2142c42a76173b00e63e3f1b1896d8dac6b4f44c34dfdafc5ea007107d758ef	metrics.query_macro.R@1000	match	0.91	0.910000	0.910000
+E5.4.STEP	cc87b83ce6e8a9e249ea9b6eb10e602acd3d6f940ee262f1aee1a30fe4fcfba1	endpoint.optimizer_step	match	800	800	800
+E5.4.nDCG@10	cc87b83ce6e8a9e249ea9b6eb10e602acd3d6f940ee262f1aee1a30fe4fcfba1	metrics.query_macro.nDCG@10	match	0.5387610602782136	0.538761	0.538761
+E5.4.RR@100	cc87b83ce6e8a9e249ea9b6eb10e602acd3d6f940ee262f1aee1a30fe4fcfba1	metrics.query_macro.RR@100	match	0.508044682070096	0.508045	0.508045
+E5.4.R@1000	cc87b83ce6e8a9e249ea9b6eb10e602acd3d6f940ee262f1aee1a30fe4fcfba1	metrics.query_macro.R@1000	match	0.91	0.910000	0.910000
+E5.5.STEP	9462349346daf5b1b2936242c7b98471528feb3a66e90ae679f5a21d714aaed6	endpoint.optimizer_step	match	1000	1000	1000
+E5.5.nDCG@10	9462349346daf5b1b2936242c7b98471528feb3a66e90ae679f5a21d714aaed6	metrics.query_macro.nDCG@10	match	0.5469867375734286	0.546987	0.546987
+E5.5.RR@100	9462349346daf5b1b2936242c7b98471528feb3a66e90ae679f5a21d714aaed6	metrics.query_macro.RR@100	match	0.5232134975010951	0.523213	0.523213
+E5.5.R@1000	9462349346daf5b1b2936242c7b98471528feb3a66e90ae679f5a21d714aaed6	metrics.query_macro.R@1000	match	0.9	0.900000	0.900000
+E5.EXPOSURE.UPDATES	92a0346394818b721284536fac1ee4b52157dbf69e9141d02a5d41855200be7b	arms[].all_retained_diagnostic_opportunities[-1].step	outside six displays; not rendered	null		1000
+E5.EXPOSURE.QUERY	92a0346394818b721284536fac1ee4b52157dbf69e9141d02a5d41855200be7b	arms[].canonical_count_totals.query_presentations	outside six displays; not rendered	null		32000
+E5.EXPOSURE.DOC	92a0346394818b721284536fac1ee4b52157dbf69e9141d02a5d41855200be7b	arms[].canonical_count_totals.document_presentations	outside six displays; not rendered	null		128000
+E5.EXPOSURE.TOK	92a0346394818b721284536fac1ee4b52157dbf69e9141d02a5d41855200be7b	arms[].canonical_count_totals.native_input_tokens	outside six displays; not rendered	null		392321648
+E5.CI.LAST	83be9cecc4dd3ad004898cd4a57fc2ff10c880a14d99f8eb886c32450d591ec2	point_estimate / resampling.percentile_interval	match	[-0.003814104506937297,-0.013452888606313329,0.0057339885458900135]	-0.003814 [-0.013453, +0.005734]; 95% pointwise	-0.003814 [-0.013453, +0.005734]; 95% pointwise
+E5.CI.released_minus_frozen	813d3738a1a07104166394b23ed1eddd28a4fda074003ed59b86a1f33e64e5f4	contrasts.released_minus_frozen.{mean_difference,bonferroni_tail97_5_percentile_interval}	match	[0.0012396665878440408,-0.02397516617648098,0.025418228603561216]	+0.001240 [-0.023975, +0.025418]; 97.5% Bonferroni-tail	+0.001240 [-0.023975, +0.025418]; 97.5% Bonferroni-tail
+E5.CI.released_minus_last	813d3738a1a07104166394b23ed1eddd28a4fda074003ed59b86a1f33e64e5f4	contrasts.released_minus_last.{mean_difference,bonferroni_tail97_5_percentile_interval}	match	[0.005053771094781338,-0.019117168735077055,0.028153576350042408]	+0.005054 [-0.019117, +0.028154]; 97.5% Bonferroni-tail	+0.005054 [-0.019117, +0.028154]; 97.5% Bonferroni-tail
+E5.CI.FULL	12182cd8d878aaa75cf341da8f82d40ba52aaef9ada4b47e2284692d1b26b2f2	paired_mean / bootstrap.interval_95_percentile	match	[0.008225677295214994,-0.013356050942741782,0.029680198828937937]	+0.008226 [-0.013356, +0.029680]; 95% pointwise	+0.008226 [-0.013356, +0.029680]; 95% pointwise
+MASK.SAME_STEP.masked_higher	02d9067e6d941dfd8969b069d39de4742068d023a8f50ff6da0369169cc7c56d	same_step_direction_counts.masked_higher	match	1	1	1
+MASK.SAME_STEP.masked_lower	02d9067e6d941dfd8969b069d39de4742068d023a8f50ff6da0369169cc7c56d	same_step_direction_counts.masked_lower	match	9	9	9
+MASK.SAME_STEP.tied	02d9067e6d941dfd8969b069d39de4742068d023a8f50ff6da0369169cc7c56d	same_step_direction_counts.tied	match	1	1	1
+MASK.NEW_FIT.train_only_fit	3c3c82b51d2ba30a1da0f7e0cda1e484bd68ddc9c241230b21c6dc40e3b6d7fc	training_only_loss_windows[-1].candidate_mean_cosine_distance	outside six displays; not rendered	null		0.133752
+MASK.NEW_FIT.train_only_decoder_access_fit	6e1c96dad1a9d514f8e1bf11917f001c9866ec734eaca071e00df1f668ea6f83	training_only_loss_windows[-1].candidate_mean_cosine_distance	outside six displays; not rendered	null		0.094962
+MASK.STATUS.RES	8e3686aa1eb304db4dc37ec6117a823fd71afb248c15549aad15faef023e7fa9	scientific_result.step and summed_external_training_invocation_seconds	outside six displays; not rendered	null		10000; 33,851.38 seconds
+MASK.STATUS.POS	41299d4f93b8df6cf4e763c682be90deb6d96c5809b50af70e1fd52671068094	scientific_result.step and summed_external_training_invocation_seconds	outside six displays; not rendered	null		10000; 34,293.81 seconds
+MASK.STATUS.POOL	c8add3a7c6b66a8d8a8bc0580de880d3b700d99620abe24862f8e8a55c1a7986	step/selection and summed_external_training_invocation_seconds	outside six displays; not rendered	null		8166; partial, no selection
+MASK.WALL.scope	fcbe92c2154ec46779bde019884dcf1aec057553fdaeb2208cbf66883b8166a6	wall_retrieval_control_invoked / historical_forecast_retargeted	outside six displays; not rendered	null		not matched for newer stacks
+POOL.RES	5c5f8daf14ac67421a7e8d3f1bcdc59c01ff0dfaf5a4e4ab191e088b079e0e51	selected_step; paired_mean_ndcg10; bootstrap.interval_95_percentile	outside six displays; not rendered	null		step 1; +0.016824 [-0.001625,+0.035556]
+CROSS.precision_at_K1	f08c5c910ac602dfe038baa5264e836903e63ed60817e15c88d998cd8d08f9bb	contrasts.precision_at_K1	outside six displays; not rendered	null		nDCG higher/lower/equal 0/0/200; top10 order changes 7; delta +0.000000
+CROSS.precision_at_K2	f08c5c910ac602dfe038baa5264e836903e63ed60817e15c88d998cd8d08f9bb	contrasts.precision_at_K2	outside six displays; not rendered	null		nDCG higher/lower/equal 0/0/200; top10 order changes 4; delta +0.000000
+CROSS.segmentation_at_fp16	f08c5c910ac602dfe038baa5264e836903e63ed60817e15c88d998cd8d08f9bb	contrasts.segmentation_at_fp16	outside six displays; not rendered	null		nDCG higher/lower/equal 24/16/160; top10 order changes 200; delta +0.013751
+CROSS.segmentation_at_fp32	f08c5c910ac602dfe038baa5264e836903e63ed60817e15c88d998cd8d08f9bb	contrasts.segmentation_at_fp32	outside six displays; not rendered	null		nDCG higher/lower/equal 24/16/160; top10 order changes 200; delta +0.013751
+NOHEAD.DELTA	48b0f0663d3a8ab569c1630366eb511eb24fb91d3b6c80578fd8300d9ef6416f	k2_minus_k1_ndcg10	outside six displays; not rendered	null		+0.013751; fixed pooling without heads
+NOHEAD.RANK	1373dc95a48d662fdf2acde1c3d734b411fef5fae556b33fa4f397dd58de4a57	profiles	outside six displays; not rendered	null		same five per-query metric values; not rank parity
+LENGTH.SUPPORT	2879c8e84c8da1765fff274f08718683e82f18a7260da22bd77f2dce7ef76c72	rows[].positive_queries	outside six displays; not rendered	null		0 / 0 / 200 across 2–4 / 5–8 / >=9 natural leaves; not answer position
+FUSION.BM25.nDCG@10	083808570870581af94bf5e78458b9902e3120a172930c61c332d6400f4d5ccf	query_macro.BM25.nDCG@10	outside six displays; not rendered	null		0.652015
+FUSION.BM25.R@1000	083808570870581af94bf5e78458b9902e3120a172930c61c332d6400f4d5ccf	query_macro.BM25.R@1000	outside six displays; not rendered	null		0.960
+FUSION.RRF.nDCG@10	083808570870581af94bf5e78458b9902e3120a172930c61c332d6400f4d5ccf	query_macro.RRF.nDCG@10	outside six displays; not rendered	null		0.651796
+FUSION.RRF.R@1000	083808570870581af94bf5e78458b9902e3120a172930c61c332d6400f4d5ccf	query_macro.RRF.R@1000	outside six displays; not rendered	null		0.975
+SERVE.k1_fp32.search_ms_p50	9ea190f8a5336a84b6684a2377cf9e430f0f5487d34ede8c5d88ad1dd1a4546a	records[profile=k1_fp32].search_ms_p50	outside six displays; not rendered	null		168--179
+SERVE.k1_fp32.search_ms_p95	9ea190f8a5336a84b6684a2377cf9e430f0f5487d34ede8c5d88ad1dd1a4546a	records[profile=k1_fp32].search_ms_p95	outside six displays; not rendered	null		170--213
+SERVE.k2_fp16.search_ms_p50	9ea190f8a5336a84b6684a2377cf9e430f0f5487d34ede8c5d88ad1dd1a4546a	records[profile=k2_fp16].search_ms_p50	outside six displays; not rendered	null		719--730
+SERVE.k2_fp16.search_ms_p95	9ea190f8a5336a84b6684a2377cf9e430f0f5487d34ede8c5d88ad1dd1a4546a	records[profile=k2_fp16].search_ms_p95	outside six displays; not rendered	null		738--779
+SERVE.REPEATS	9ea190f8a5336a84b6684a2377cf9e430f0f5487d34ede8c5d88ad1dd1a4546a	records[].timed_queries / warmup_queries / predecessor_sha256 / interrupted	outside six displays; not rendered	null		3 complete/profile; 190 timed after 10 warmups each; 1 excluded interruption
+BM25.SEARCH.stock	ce6acf3a649c66d55ff4f8aa5084e3d847cab31916c0e7698496962857c66f61	groups[][2].stock; median over eight group means after two visits	outside six displays; not rendered	null		34.504
+BM25.SEARCH.ordered	ce6acf3a649c66d55ff4f8aa5084e3d847cab31916c0e7698496962857c66f61	groups[][2].ordered; median over eight group means after two visits	outside six displays; not rendered	null		3.135
+BM25.SEARCH.membership	ce6acf3a649c66d55ff4f8aa5084e3d847cab31916c0e7698496962857c66f61	groups[][2].membership; median over eight group means after two visits	outside six displays; not rendered	null		3.043
+BM25.SEARCH.SCOPE	3c26db576e418be8f8af2599e6719a5ccb2d73395b320b3533a14ad6f3faa56a	queries/timed_queries/fusion_orders	outside six displays; not rendered	null		200 rows, 40 timed / 8 groups, 600 archived-dense parity checks
+E5.FUSION.DENSE	dc7db7f790c83d97927407b33a0c36300e37287ccb773e02949a86385ccf6065	contrasts.dense.nDCG@10	outside six displays; not rendered	null		-0.003814
+E5.FUSION.RRF60	dc7db7f790c83d97927407b33a0c36300e37287ccb773e02949a86385ccf6065	contrasts.fused.nDCG@10	outside six displays; not rendered	null		+0.001877
+E5.FUSION.BM25	dc7db7f790c83d97927407b33a0c36300e37287ccb773e02949a86385ccf6065	metrics.fused.{frozen,last}.nDCG@10 versus metrics.bm25.nDCG@10	outside six displays; not rendered	null		0.647740 and 0.649617 below 0.652015
